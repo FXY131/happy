@@ -1,0 +1,4328 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#061a1d">
+  <meta name="description" content="请用手，替我点亮今晚。一份需要用手势完成的圣诞祝福。">
+  <title>A Christmas Universe · 请用手，替我点亮今晚</title>
+  <style>
+    :root {
+      --night: #04171a;
+      --night-soft: #0a2a2b;
+      --pine: #123c35;
+      --pine-light: #2c6657;
+      --ink: #18332e;
+      --cream: #f6ecd8;
+      --cream-deep: #e6d2ac;
+      --paper: #fbf4e6;
+      --gold: #d9b974;
+      --gold-bright: #f4d990;
+      --berry: #803238;
+      --berry-light: #ae5356;
+      --glass: rgba(255, 250, 237, 0.08);
+      --serif: "Bodoni 72", Didot, "Times New Roman", "Songti SC", "STSong", serif;
+      --sans: "Avenir Next", Avenir, "Century Gothic", "PingFang SC", "Microsoft YaHei", sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      min-width: 320px;
+      background: var(--night);
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      min-height: 100svh;
+      overflow-x: hidden;
+      color: var(--cream);
+      background:
+        radial-gradient(circle at 74% 31%, rgba(65, 113, 92, 0.24), transparent 29%),
+        radial-gradient(circle at 13% 82%, rgba(119, 48, 52, 0.14), transparent 26%),
+        linear-gradient(137deg, #031316 0%, #072527 52%, #061a1d 100%);
+      font-family: var(--sans);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button,
+    input,
+    textarea {
+      font: inherit;
+    }
+
+    button {
+      color: inherit;
+    }
+
+    button:focus-visible,
+    input:focus-visible,
+    textarea:focus-visible {
+      outline: 2px solid var(--gold-bright);
+      outline-offset: 3px;
+    }
+
+    .ambient {
+      position: fixed;
+      z-index: 0;
+      inset: 0;
+      overflow: hidden;
+      pointer-events: none;
+    }
+
+    .ambient::after {
+      position: absolute;
+      inset: 0;
+      content: "";
+      opacity: 0.18;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.88' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.16'/%3E%3C/svg%3E");
+      mix-blend-mode: soft-light;
+    }
+
+    .aurora {
+      position: absolute;
+      width: 60vw;
+      height: 60vw;
+      min-width: 550px;
+      min-height: 550px;
+      border-radius: 50%;
+      filter: blur(90px);
+      opacity: 0.28;
+      animation: breathe 13s ease-in-out infinite alternate;
+    }
+
+    .aurora--one {
+      top: -36%;
+      right: -14%;
+      background: rgba(51, 105, 87, 0.48);
+    }
+
+    .aurora--two {
+      bottom: -48%;
+      left: -18%;
+      background: rgba(120, 45, 51, 0.3);
+      animation-delay: -7s;
+    }
+
+    .stars {
+      position: absolute;
+      inset: 0;
+    }
+
+    .star {
+      position: absolute;
+      width: var(--size);
+      height: var(--size);
+      border-radius: 50%;
+      background: var(--gold-bright);
+      box-shadow: 0 0 9px rgba(244, 217, 144, 0.72);
+      opacity: var(--alpha);
+      animation: twinkle var(--duration) ease-in-out infinite alternate;
+      animation-delay: var(--delay);
+    }
+
+    .star::before,
+    .star::after {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      content: "";
+      background: currentColor;
+      transform: translate(-50%, -50%);
+    }
+
+    .star::before {
+      width: 5px;
+      height: 1px;
+      color: var(--gold-bright);
+    }
+
+    .star::after {
+      width: 1px;
+      height: 5px;
+      color: var(--gold-bright);
+    }
+
+    #pageSnow {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+    }
+
+    .landscape {
+      position: absolute;
+      right: -3%;
+      bottom: -2px;
+      left: -3%;
+      width: 106%;
+      height: auto;
+      min-height: 210px;
+      opacity: 0.86;
+    }
+
+    .page {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+      min-height: 100svh;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      width: min(100% - 64px, 1360px);
+      margin: 0 auto;
+      padding: 24px 0 12px;
+      animation: enterDown 0.8s 0.1s both;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 13px;
+    }
+
+    .brand__seal {
+      display: grid;
+      width: 42px;
+      height: 42px;
+      place-items: center;
+      border: 1px solid rgba(217, 185, 116, 0.74);
+      border-radius: 50%;
+      color: var(--gold-bright);
+      font-family: var(--serif);
+      font-size: 16px;
+      letter-spacing: -0.04em;
+      box-shadow: inset 0 0 0 4px rgba(217, 185, 116, 0.06);
+    }
+
+    .brand__name {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      color: var(--cream);
+      font-size: 9px;
+      font-weight: 600;
+      line-height: 1.1;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+    }
+
+    .brand__name small {
+      color: rgba(246, 236, 216, 0.42);
+      font-size: 8px;
+      font-weight: 400;
+      letter-spacing: 0.14em;
+      text-transform: none;
+    }
+
+    .topbar__actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .topbar-button {
+      display: inline-flex;
+      min-height: 36px;
+      align-items: center;
+      gap: 8px;
+      padding: 0 13px;
+      border: 1px solid rgba(246, 236, 216, 0.16);
+      border-radius: 999px;
+      color: rgba(246, 236, 216, 0.66);
+      background: rgba(255, 255, 255, 0.025);
+      cursor: pointer;
+      font-size: 9px;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      transition: color 180ms ease, border-color 180ms ease, background 180ms ease;
+    }
+
+    .topbar-button:hover {
+      border-color: rgba(244, 217, 144, 0.46);
+      color: var(--cream);
+      background: rgba(217, 185, 116, 0.07);
+    }
+
+    .topbar-button svg {
+      width: 14px;
+      height: 14px;
+    }
+
+    .music-toggle__bars {
+      display: flex;
+      height: 13px;
+      align-items: end;
+      gap: 2px;
+    }
+
+    .music-toggle__bars i {
+      display: block;
+      width: 2px;
+      height: 5px;
+      border-radius: 2px;
+      background: currentColor;
+      transform-origin: bottom;
+      transition: height 260ms ease;
+    }
+
+    .music-toggle__bars i:nth-child(2) {
+      height: 11px;
+    }
+
+    .music-toggle__bars i:nth-child(3) {
+      height: 8px;
+    }
+
+    .music-toggle[aria-pressed="true"] {
+      border-color: rgba(244, 217, 144, 0.35);
+      color: var(--gold-bright);
+    }
+
+    .music-toggle[aria-pressed="true"] .music-toggle__bars i {
+      animation: musicBar 0.9s ease-in-out infinite alternate;
+    }
+
+    .music-toggle[aria-pressed="true"] .music-toggle__bars i:nth-child(2) {
+      animation-delay: -0.55s;
+    }
+
+    .music-toggle[aria-pressed="true"] .music-toggle__bars i:nth-child(3) {
+      animation-delay: -0.25s;
+    }
+
+    .experience {
+      display: grid;
+      flex: 1;
+      grid-template-columns: minmax(390px, 0.8fr) minmax(560px, 1.2fr);
+      gap: clamp(42px, 5.5vw, 94px);
+      align-items: center;
+      width: min(100% - 64px, 1320px);
+      margin: 0 auto;
+      padding: 28px 0 44px;
+    }
+
+    .story {
+      position: relative;
+      z-index: 3;
+      max-width: 520px;
+      padding-bottom: 20px;
+    }
+
+    .eyebrow {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      margin: 0 0 18px;
+      color: var(--gold-bright);
+      font-size: 9px;
+      font-weight: 600;
+      letter-spacing: 0.3em;
+      animation: enterUp 0.9s 0.18s both;
+    }
+
+    .eyebrow::before {
+      width: 28px;
+      height: 1px;
+      content: "";
+      background: currentColor;
+    }
+
+    .nameplate {
+      display: flex;
+      align-items: baseline;
+      gap: 9px;
+      margin-bottom: 16px;
+      color: rgba(246, 236, 216, 0.42);
+      font-size: 9px;
+      font-weight: 600;
+      letter-spacing: 0.22em;
+      animation: enterUp 0.9s 0.24s both;
+    }
+
+    .nameplate strong {
+      color: var(--cream);
+      font-family: var(--serif);
+      font-size: 15px;
+      font-weight: 400;
+      letter-spacing: 0.08em;
+    }
+
+    h1 {
+      margin: 0;
+      color: var(--cream);
+      font-family: var(--serif);
+      font-size: clamp(63px, 7.2vw, 108px);
+      font-weight: 400;
+      line-height: 0.8;
+      letter-spacing: -0.065em;
+      text-wrap: nowrap;
+    }
+
+    h1 span {
+      display: block;
+    }
+
+    .title-small {
+      margin-left: 0.12em;
+      color: var(--gold-bright);
+      font-size: 0.43em;
+      font-style: italic;
+      line-height: 1.15;
+      letter-spacing: -0.025em;
+      animation: enterUp 1s 0.3s both;
+    }
+
+    .title-main {
+      margin-top: 0.13em;
+      font-size: 1em;
+      line-height: 0.86;
+      animation: enterUp 1s 0.4s both;
+    }
+
+    .title-universe {
+      margin-top: 0.04em;
+      margin-left: 0.38em;
+      color: var(--gold-bright);
+      font-size: 0.75em;
+      font-style: italic;
+      line-height: 0.95;
+      letter-spacing: -0.045em;
+      animation: enterUp 1s 0.5s both;
+    }
+
+    .title-universe::after {
+      display: inline-block;
+      width: 0.12em;
+      height: 0.12em;
+      margin-left: 0.11em;
+      border-radius: 50%;
+      background: var(--berry-light);
+      content: "";
+      vertical-align: 0.5em;
+      box-shadow: 0 0 20px rgba(174, 83, 86, 0.8);
+    }
+
+    .lede {
+      max-width: 450px;
+      margin: 24px 0 0;
+      color: rgba(246, 236, 216, 0.62);
+      font-family: var(--serif);
+      font-size: clamp(14px, 1.25vw, 17px);
+      line-height: 1.9;
+      letter-spacing: 0.075em;
+      animation: enterUp 0.9s 0.58s both;
+    }
+
+    .ritual {
+      margin-top: 24px;
+      animation: enterUp 0.9s 0.66s both;
+    }
+
+    .ritual__head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 9px;
+    }
+
+    .ritual__step {
+      color: var(--gold);
+      font-size: 8px;
+      font-weight: 600;
+      letter-spacing: 0.2em;
+    }
+
+    .ritual__pips {
+      display: flex;
+      gap: 6px;
+    }
+
+    .ritual__pips i {
+      display: block;
+      width: 17px;
+      height: 2px;
+      border-radius: 999px;
+      background: rgba(246, 236, 216, 0.12);
+      transition: background 450ms ease, box-shadow 450ms ease;
+    }
+
+    .ritual__pips i.is-active {
+      background: var(--gold-bright);
+      box-shadow: 0 0 9px rgba(244, 217, 144, 0.46);
+    }
+
+    .ritual-card {
+      min-height: 148px;
+      padding: 18px 20px;
+      border: 1px solid rgba(230, 210, 172, 0.2);
+      border-radius: 17px;
+      background:
+        linear-gradient(140deg, rgba(255, 255, 255, 0.045), transparent 55%),
+        rgba(5, 27, 29, 0.54);
+      box-shadow: inset 0 1px rgba(255, 255, 255, 0.035);
+      backdrop-filter: blur(18px);
+    }
+
+    .ritual-card__label {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin: 0 0 8px;
+      color: var(--gold);
+      font-size: 8px;
+      font-weight: 600;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+    }
+
+    .ritual-card__label::before {
+      width: 4px;
+      height: 4px;
+      border-radius: 50%;
+      background: var(--berry-light);
+      content: "";
+      box-shadow: 0 0 8px var(--berry-light);
+    }
+
+    .ritual-card h2 {
+      margin: 0;
+      color: var(--cream);
+      font-family: var(--serif);
+      font-size: clamp(18px, 1.55vw, 23px);
+      font-weight: 400;
+      line-height: 1.45;
+      letter-spacing: 0.065em;
+    }
+
+    .ritual-card p {
+      margin: 7px 0 0;
+      color: rgba(246, 236, 216, 0.5);
+      font-family: var(--serif);
+      font-size: 12px;
+      line-height: 1.75;
+      letter-spacing: 0.05em;
+    }
+
+    .primary-action {
+      position: relative;
+      display: inline-flex;
+      min-height: 45px;
+      align-items: center;
+      gap: 11px;
+      margin-top: 15px;
+      padding: 0 17px;
+      overflow: hidden;
+      border: 1px solid rgba(244, 217, 144, 0.62);
+      border-radius: 999px;
+      color: var(--ink);
+      background: var(--cream);
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.22);
+      cursor: pointer;
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      transition: transform 200ms ease, background 200ms ease, opacity 200ms ease;
+    }
+
+    .primary-action:hover:not(:disabled) {
+      background: var(--white);
+      transform: translateY(-1px);
+    }
+
+    .primary-action:disabled {
+      cursor: default;
+      opacity: 0.48;
+    }
+
+    .primary-action svg {
+      width: 18px;
+      height: 18px;
+    }
+
+    .gesture-key {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px 17px;
+      margin-top: 13px;
+      color: rgba(246, 236, 216, 0.34);
+      font-size: 8px;
+      letter-spacing: 0.08em;
+    }
+
+    .gesture-key span {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .gesture-key b {
+      color: var(--gold);
+      font-size: 11px;
+      font-weight: 400;
+    }
+
+    .privacy-note {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      margin: 12px 0 0;
+      color: rgba(246, 236, 216, 0.28);
+      font-size: 8px;
+      letter-spacing: 0.04em;
+      animation: enterUp 0.9s 0.76s both;
+    }
+
+    .privacy-note svg {
+      width: 11px;
+      height: 11px;
+    }
+
+    .stage-wrap {
+      position: relative;
+      display: flex;
+      min-height: 680px;
+      align-items: center;
+      justify-content: center;
+      perspective: 1500px;
+      animation: stageEnter 1.2s 0.34s both;
+    }
+
+    .stage-wrap::before {
+      position: absolute;
+      top: 4%;
+      left: 50%;
+      width: 72%;
+      aspect-ratio: 1;
+      border-radius: 50%;
+      background: rgba(91, 148, 119, 0.1);
+      content: "";
+      filter: blur(48px);
+      transform: translateX(-50%);
+    }
+
+    .stage {
+      position: relative;
+      display: grid;
+      width: min(100%, 720px);
+      aspect-ratio: 1 / 1;
+      place-items: center;
+      isolation: isolate;
+    }
+
+    .orbit-line {
+      position: absolute;
+      inset: 8%;
+      border: 1px solid rgba(217, 185, 116, 0.12);
+      border-radius: 50%;
+      pointer-events: none;
+      transform: rotate(-13deg);
+    }
+
+    .orbit-line::before,
+    .orbit-line::after {
+      position: absolute;
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: var(--gold);
+      content: "";
+      box-shadow: 0 0 8px var(--gold);
+    }
+
+    .orbit-line::before {
+      top: 15%;
+      right: 7%;
+    }
+
+    .orbit-line::after {
+      bottom: 14%;
+      left: 8%;
+      opacity: 0.55;
+    }
+
+    .globe {
+      position: relative;
+      z-index: 2;
+      width: clamp(360px, min(51vw, 63vh), 590px);
+      aspect-ratio: 1;
+      border: 1px solid rgba(244, 217, 144, 0.76);
+      border-radius: 50%;
+      background: #0a292d;
+      box-shadow:
+        0 0 0 7px rgba(217, 185, 116, 0.05),
+        0 0 0 8px rgba(217, 185, 116, 0.24),
+        0 35px 90px rgba(0, 0, 0, 0.48),
+        inset 0 0 55px rgba(255, 255, 255, 0.07);
+      cursor: grab;
+      transform-style: preserve-3d;
+    }
+
+    .globe:active {
+      cursor: grabbing;
+    }
+
+    .globe::before {
+      position: absolute;
+      z-index: 8;
+      top: 5%;
+      left: 8%;
+      width: 72%;
+      height: 31%;
+      border-radius: 50%;
+      background: linear-gradient(126deg, rgba(255, 255, 255, 0.21), transparent 57%);
+      content: "";
+      filter: blur(2px);
+      transform: rotate(-20deg);
+      pointer-events: none;
+    }
+
+    .globe::after {
+      position: absolute;
+      z-index: 8;
+      right: 7%;
+      bottom: 10%;
+      width: 14%;
+      height: 42%;
+      border-right: 1px solid rgba(255, 255, 255, 0.17);
+      border-radius: 50%;
+      content: "";
+      filter: blur(1px);
+      transform: rotate(17deg);
+      pointer-events: none;
+    }
+
+    .world {
+      position: absolute;
+      inset: 6px;
+      overflow: hidden;
+      border-radius: 50%;
+      background:
+        radial-gradient(circle at 72% 20%, rgba(100, 158, 123, 0.23), transparent 27%),
+        linear-gradient(160deg, #17464a 0%, #0b2f34 52%, #061d24 100%);
+      transform: rotateX(var(--world-x, 0deg)) rotateY(var(--world-y, 0deg));
+      transform-style: preserve-3d;
+      transition: transform 400ms cubic-bezier(0.2, 0.7, 0.2, 1);
+      will-change: transform;
+    }
+
+    .world svg {
+      width: 100%;
+      height: 100%;
+      transform: scale(1.035);
+      transition: transform 1.4s ease;
+    }
+
+    .stage.is-thawed .world svg {
+      transform: scale(1);
+    }
+
+    .frost {
+      position: absolute;
+      z-index: 9;
+      inset: 6px;
+      overflow: hidden;
+      border-radius: 50%;
+      background:
+        radial-gradient(circle at 34% 39%, rgba(234, 244, 235, 0.9) 0 2%, transparent 10%),
+        radial-gradient(circle at 68% 24%, rgba(234, 244, 235, 0.8) 0 3%, transparent 12%),
+        radial-gradient(circle at 58% 67%, rgba(219, 235, 224, 0.7), transparent 34%),
+        linear-gradient(135deg, rgba(225, 239, 229, 0.8), rgba(142, 177, 162, 0.46));
+      backdrop-filter: blur(11px) saturate(0.3);
+      opacity: 1;
+      transition: opacity 1.8s cubic-bezier(0.3, 0.6, 0.2, 1), filter 1.8s ease;
+    }
+
+    .frost::before,
+    .frost::after {
+      position: absolute;
+      content: "";
+      background: rgba(255, 255, 255, 0.45);
+      filter: blur(0.3px);
+      transform-origin: bottom;
+    }
+
+    .frost::before {
+      top: 8%;
+      left: 48%;
+      width: 1px;
+      height: 42%;
+      box-shadow: -31px 32px 0 rgba(255, 255, 255, 0.3), 44px 62px 0 rgba(255, 255, 255, 0.25);
+      transform: rotate(23deg);
+    }
+
+    .frost::after {
+      right: 22%;
+      bottom: 12%;
+      width: 1px;
+      height: 28%;
+      transform: rotate(-37deg);
+    }
+
+    .stage.is-thawed .frost {
+      opacity: 0;
+      filter: blur(18px);
+      pointer-events: none;
+    }
+
+    .glass-dots {
+      position: absolute;
+      z-index: 7;
+      inset: 0;
+      border-radius: 50%;
+      pointer-events: none;
+    }
+
+    .glass-dots i {
+      position: absolute;
+      width: 2px;
+      height: 2px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.72);
+      box-shadow: 0 0 4px rgba(255, 255, 255, 0.55);
+    }
+
+    .glass-dots i:nth-child(1) { top: 19%; left: 24%; }
+    .glass-dots i:nth-child(2) { top: 29%; left: 72%; }
+    .glass-dots i:nth-child(3) { top: 64%; left: 18%; }
+    .glass-dots i:nth-child(4) { top: 76%; left: 68%; }
+    .glass-dots i:nth-child(5) { top: 45%; left: 85%; }
+    .glass-dots i:nth-child(6) { top: 83%; left: 42%; }
+
+    .bulb {
+      opacity: 0.22;
+      transition: opacity 0.65s ease, filter 0.65s ease;
+    }
+
+    .stage.is-thawed .bulb {
+      opacity: 0.48;
+    }
+
+    .light-set {
+      opacity: 0;
+      transition: opacity 0.8s ease;
+    }
+
+    .stage.memory-0 .light-set--0,
+    .stage.memory-1 .light-set--1,
+    .stage.memory-2 .light-set--2 {
+      opacity: 1;
+    }
+
+    .light-set circle {
+      filter: drop-shadow(0 0 7px rgba(250, 212, 125, 0.9));
+      animation: lightPulse 1.8s ease-in-out infinite alternate;
+    }
+
+    .memory-bauble {
+      opacity: 0;
+      transform: scale(0.35);
+      transform-box: fill-box;
+      transform-origin: center;
+      transition: opacity 0.65s ease, transform 0.8s cubic-bezier(0.2, 1.3, 0.4, 1), filter 0.8s ease;
+    }
+
+    .stage.memory-0 .memory-bauble--0,
+    .stage.memory-1 .memory-bauble--1,
+    .stage.memory-2 .memory-bauble--2 {
+      opacity: 1;
+      transform: scale(1);
+      filter: drop-shadow(0 0 10px rgba(244, 217, 144, 0.58));
+    }
+
+    .window-glow {
+      transition: filter 0.8s ease;
+    }
+
+    .stage.is-thawed .window-glow {
+      filter: drop-shadow(0 0 9px rgba(255, 216, 124, 0.65));
+    }
+
+    .tree-target {
+      position: absolute;
+      z-index: 5;
+      top: 23%;
+      left: 31%;
+      width: 38%;
+      height: 56%;
+      border-radius: 50%;
+      pointer-events: none;
+      transition: background 240ms ease, box-shadow 240ms ease;
+    }
+
+    .stage.is-aiming .tree-target {
+      background: radial-gradient(circle, rgba(244, 217, 144, 0.08), transparent 68%);
+      box-shadow: inset 0 0 36px rgba(244, 217, 144, 0.08);
+    }
+
+    .memory-star {
+      --x: 14%;
+      --y: 26%;
+      position: absolute;
+      z-index: 6;
+      top: var(--y);
+      left: var(--x);
+      display: flex;
+      width: 78px;
+      height: 78px;
+      align-items: center;
+      justify-content: center;
+      padding: 0;
+      border: 1px solid rgba(244, 217, 144, 0.62);
+      border-radius: 50%;
+      color: var(--gold-bright);
+      background:
+        radial-gradient(circle, rgba(217, 185, 116, 0.14), transparent 63%),
+        rgba(6, 30, 32, 0.82);
+      box-shadow:
+        0 0 0 5px rgba(217, 185, 116, 0.045),
+        0 12px 30px rgba(0, 0, 0, 0.36),
+        inset 0 0 20px rgba(244, 217, 144, 0.08);
+      cursor: grab;
+      opacity: 0;
+      transform: translate(-50%, -50%) scale(0.72);
+      touch-action: none;
+      transition: opacity 0.65s ease, transform 0.4s ease, left 0.38s cubic-bezier(0.2, 0.8, 0.2, 1), top 0.38s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.2s ease;
+      user-select: none;
+    }
+
+    .memory-star:nth-of-type(1) {
+      --x: 72%;
+      --y: 12%;
+      transition-delay: 0.25s;
+    }
+
+    .memory-star:nth-of-type(2) {
+      --x: 92%;
+      --y: 54%;
+      transition-delay: 0.37s;
+    }
+
+    .memory-star:nth-of-type(3) {
+      --x: 19%;
+      --y: 78%;
+      transition-delay: 0.49s;
+    }
+
+    .stage.is-thawed .memory-star {
+      opacity: 1;
+      transform: translate(-50%, -50%) scale(1);
+    }
+
+    .memory-star:hover,
+    .memory-star.is-dragging {
+      box-shadow:
+        0 0 0 7px rgba(217, 185, 116, 0.08),
+        0 0 32px rgba(244, 217, 144, 0.25),
+        0 14px 34px rgba(0, 0, 0, 0.42);
+      transform: translate(-50%, -50%) scale(1.06);
+      transition-duration: 0.16s;
+    }
+
+    .memory-star.is-dragging {
+      z-index: 20;
+      cursor: grabbing;
+    }
+
+    .stage.is-thawed .memory-star.is-collected {
+      opacity: 0;
+      pointer-events: none;
+      transform: translate(-50%, -50%) scale(0.24);
+    }
+
+    .memory-star__number {
+      position: absolute;
+      top: 7px;
+      left: 50%;
+      color: rgba(246, 236, 216, 0.44);
+      font-size: 7px;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      transform: translateX(-50%);
+    }
+
+    .memory-star__icon {
+      font-family: var(--serif);
+      font-size: 27px;
+      line-height: 1;
+      text-shadow: 0 0 14px rgba(244, 217, 144, 0.62);
+    }
+
+    .memory-star__label {
+      position: absolute;
+      top: calc(100% + 8px);
+      left: 50%;
+      padding: 5px 8px;
+      border: 1px solid rgba(244, 217, 144, 0.16);
+      border-radius: 999px;
+      color: rgba(246, 236, 216, 0.58);
+      background: rgba(4, 24, 26, 0.76);
+      font-family: var(--serif);
+      font-size: 8px;
+      letter-spacing: 0.04em;
+      transform: translateX(-50%);
+      white-space: nowrap;
+      backdrop-filter: blur(8px);
+    }
+
+    .gift-target {
+      position: absolute;
+      z-index: 10;
+      top: 70%;
+      left: 63%;
+      display: grid;
+      width: 68px;
+      height: 68px;
+      place-items: center;
+      padding: 0;
+      border: 1px solid rgba(244, 217, 144, 0);
+      border-radius: 18px;
+      color: var(--gold-bright);
+      background: transparent;
+      opacity: 0;
+      pointer-events: none;
+      transform: translate(-50%, -50%) scale(0.7);
+      transition: opacity 0.7s ease, transform 0.8s cubic-bezier(0.2, 1.3, 0.4, 1), border-color 0.3s ease, background 0.3s ease;
+    }
+
+    .gift-target::before {
+      position: absolute;
+      inset: -7px;
+      border: 1px solid rgba(244, 217, 144, 0.18);
+      border-radius: 22px;
+      content: "";
+      opacity: 0;
+      animation: giftHalo 2.2s ease-in-out infinite;
+    }
+
+    .stage.is-complete .gift-target {
+      border-color: rgba(244, 217, 144, 0.38);
+      background: rgba(217, 185, 116, 0.08);
+      opacity: 1;
+      pointer-events: auto;
+      transform: translate(-50%, -50%) scale(1);
+      box-shadow: 0 0 28px rgba(244, 217, 144, 0.18);
+    }
+
+    .gift-target svg {
+      width: 43px;
+      height: 43px;
+    }
+
+    .stage-hint {
+      position: absolute;
+      bottom: 1%;
+      left: 50%;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 13px;
+      border: 1px solid rgba(246, 236, 216, 0.1);
+      border-radius: 999px;
+      color: rgba(246, 236, 216, 0.42);
+      background: rgba(4, 24, 26, 0.58);
+      font-size: 8px;
+      letter-spacing: 0.08em;
+      opacity: 0;
+      transform: translateX(-50%);
+      transition: opacity 450ms ease;
+      backdrop-filter: blur(10px);
+      white-space: nowrap;
+    }
+
+    .stage.is-thawed .stage-hint {
+      opacity: 1;
+    }
+
+    .stage-hint i {
+      color: var(--gold);
+      font-family: var(--sans);
+      font-style: normal;
+    }
+
+    .hand-cursor {
+      position: fixed;
+      z-index: 88;
+      top: 0;
+      left: 0;
+      display: grid;
+      width: 43px;
+      height: 43px;
+      place-items: center;
+      border: 1px solid rgba(244, 217, 144, 0.9);
+      border-radius: 50%;
+      background: rgba(244, 217, 144, 0.09);
+      box-shadow: 0 0 0 8px rgba(244, 217, 144, 0.04), 0 0 24px rgba(244, 217, 144, 0.18);
+      opacity: 0;
+      pointer-events: none;
+      transform: translate(-50%, -50%) scale(0.7);
+      transition: opacity 220ms ease, transform 170ms ease, background 150ms ease;
+      will-change: left, top, transform;
+    }
+
+    .hand-cursor::before,
+    .hand-cursor::after {
+      position: absolute;
+      width: 8px;
+      height: 1px;
+      content: "";
+      background: var(--gold-bright);
+    }
+
+    .hand-cursor::before {
+      transform: rotate(90deg);
+    }
+
+    .hand-cursor.is-visible {
+      opacity: 1;
+      transform: translate(-50%, -50%) scale(1);
+    }
+
+    .hand-cursor.is-pinching {
+      background: rgba(244, 217, 144, 0.22);
+      transform: translate(-50%, -50%) scale(0.78);
+    }
+
+    .page-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      width: min(100% - 64px, 1360px);
+      margin: 0 auto;
+      padding: 0 0 20px;
+      color: rgba(246, 236, 216, 0.24);
+      font-size: 8px;
+      font-weight: 600;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+    }
+
+    .page-footer span:nth-child(2) {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+    }
+
+    .page-footer span:nth-child(2)::before,
+    .page-footer span:nth-child(2)::after {
+      width: 27px;
+      height: 1px;
+      content: "";
+      background: rgba(217, 185, 116, 0.18);
+    }
+
+    .camera-layer {
+      position: fixed;
+      z-index: 90;
+      inset: 0;
+      display: grid;
+      padding: 26px;
+      place-items: center;
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 400ms ease, visibility 400ms;
+    }
+
+    .camera-layer.is-open {
+      opacity: 1;
+      visibility: visible;
+    }
+
+    .camera-backdrop {
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(circle at 50% 45%, rgba(32, 84, 71, 0.28), transparent 42%),
+        rgba(2, 14, 16, 0.8);
+      backdrop-filter: blur(16px);
+    }
+
+    .camera-card {
+      position: relative;
+      z-index: 2;
+      width: min(510px, calc(100vw - 32px));
+      padding: 17px;
+      border: 1px solid rgba(230, 210, 172, 0.42);
+      border-radius: 27px;
+      background: rgba(6, 28, 30, 0.96);
+      box-shadow: 0 32px 100px rgba(0, 0, 0, 0.58);
+      transition: width 500ms cubic-bezier(0.2, 0.8, 0.2, 1), padding 500ms ease, transform 500ms ease;
+    }
+
+    .camera-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 4px 5px 13px;
+    }
+
+    .camera-title {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      color: var(--cream);
+      font-size: 9px;
+      font-weight: 600;
+      letter-spacing: 0.18em;
+    }
+
+    .camera-title::before {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--berry-light);
+      content: "";
+      box-shadow: 0 0 8px var(--berry-light);
+    }
+
+    .icon-button {
+      display: grid;
+      width: 30px;
+      height: 30px;
+      padding: 0;
+      place-items: center;
+      border: 1px solid rgba(246, 236, 216, 0.16);
+      border-radius: 50%;
+      color: rgba(246, 236, 216, 0.62);
+      background: transparent;
+      cursor: pointer;
+      transition: color 180ms ease, border-color 180ms ease, transform 180ms ease;
+    }
+
+    .icon-button:hover {
+      border-color: rgba(244, 217, 144, 0.55);
+      color: var(--gold-bright);
+      transform: rotate(7deg);
+    }
+
+    .icon-button svg {
+      width: 13px;
+      height: 13px;
+    }
+
+    .camera-view {
+      position: relative;
+      overflow: hidden;
+      border: 1px solid rgba(244, 217, 144, 0.18);
+      border-radius: 20px;
+      aspect-ratio: 4 / 3;
+      background:
+        radial-gradient(circle at 50% 46%, rgba(94, 151, 120, 0.16), transparent 45%),
+        #041518;
+    }
+
+    .camera-view video,
+    .camera-view canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transform: scaleX(-1);
+    }
+
+    .camera-view canvas {
+      z-index: 3;
+      pointer-events: none;
+    }
+
+    .camera-placeholder {
+      position: absolute;
+      z-index: 4;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      color: rgba(246, 236, 216, 0.56);
+      background: rgba(4, 21, 24, 0.82);
+      text-align: center;
+      transition: opacity 260ms ease, visibility 260ms ease;
+    }
+
+    .camera-placeholder.is-hidden {
+      opacity: 0;
+      visibility: hidden;
+    }
+
+    .camera-placeholder svg {
+      width: 48px;
+      height: 48px;
+      color: var(--gold);
+    }
+
+    .camera-placeholder strong {
+      display: block;
+      color: var(--cream);
+      font-family: var(--serif);
+      font-size: 18px;
+      font-weight: 400;
+      letter-spacing: 0.07em;
+    }
+
+    .camera-placeholder span {
+      display: block;
+      margin-top: 5px;
+      color: rgba(246, 236, 216, 0.38);
+      font-size: 9px;
+      line-height: 1.6;
+      letter-spacing: 0.04em;
+    }
+
+    .camera-scan {
+      position: absolute;
+      z-index: 2;
+      top: -20%;
+      right: 0;
+      left: 0;
+      height: 28%;
+      opacity: 0;
+      background: linear-gradient(transparent, rgba(244, 217, 144, 0.11), transparent);
+      pointer-events: none;
+    }
+
+    .camera-layer.is-scanning .camera-scan {
+      opacity: 1;
+      animation: scan 2.8s ease-in-out infinite;
+    }
+
+    .camera-status {
+      position: absolute;
+      z-index: 5;
+      right: 10px;
+      bottom: 10px;
+      left: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 9px 11px;
+      border: 1px solid rgba(246, 236, 216, 0.11);
+      border-radius: 11px;
+      color: rgba(246, 236, 216, 0.64);
+      background: rgba(3, 18, 20, 0.7);
+      font-size: 9px;
+      letter-spacing: 0.05em;
+      backdrop-filter: blur(8px);
+    }
+
+    .camera-gesture {
+      color: var(--gold-bright);
+      font-family: var(--serif);
+      font-size: 14px;
+    }
+
+    .hold-meter {
+      position: absolute;
+      z-index: 6;
+      right: 20px;
+      bottom: 57px;
+      left: 20px;
+      height: 2px;
+      overflow: hidden;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.07);
+      opacity: 0;
+      transition: opacity 180ms ease;
+    }
+
+    .camera-layer.is-holding .hold-meter {
+      opacity: 1;
+    }
+
+    .hold-meter span {
+      display: block;
+      width: var(--hold, 0%);
+      height: 100%;
+      border-radius: inherit;
+      background: linear-gradient(90deg, var(--berry-light), var(--gold-bright));
+      box-shadow: 0 0 12px var(--gold);
+      transition: width 80ms linear;
+    }
+
+    .camera-copy {
+      padding: 16px 8px 5px;
+      text-align: center;
+    }
+
+    .camera-copy h3 {
+      margin: 0;
+      color: var(--cream);
+      font-family: var(--serif);
+      font-size: 22px;
+      font-weight: 400;
+      letter-spacing: 0.08em;
+    }
+
+    .camera-copy p {
+      margin: 8px 0 0;
+      color: rgba(246, 236, 216, 0.44);
+      font-size: 10px;
+      line-height: 1.7;
+      letter-spacing: 0.04em;
+    }
+
+    .camera-steps {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 7px;
+      margin: 15px 0 0;
+    }
+
+    .camera-steps span {
+      padding: 9px 5px;
+      border: 1px solid rgba(246, 236, 216, 0.09);
+      border-radius: 12px;
+      color: rgba(246, 236, 216, 0.45);
+      background: rgba(255, 255, 255, 0.022);
+      font-size: 8px;
+      letter-spacing: 0.03em;
+    }
+
+    .camera-steps b {
+      display: block;
+      margin-bottom: 3px;
+      color: var(--gold-bright);
+      font-size: 14px;
+      font-weight: 400;
+    }
+
+    .camera-actions {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      margin-top: 14px;
+    }
+
+    .camera-action {
+      min-height: 40px;
+      padding: 0 16px;
+      border: 1px solid rgba(244, 217, 144, 0.45);
+      border-radius: 999px;
+      color: var(--gold-bright);
+      background: rgba(217, 185, 116, 0.08);
+      cursor: pointer;
+      font-size: 9px;
+      font-weight: 600;
+      letter-spacing: 0.09em;
+      transition: background 180ms ease, border-color 180ms ease;
+    }
+
+    .camera-action:hover {
+      border-color: rgba(244, 217, 144, 0.7);
+      background: rgba(217, 185, 116, 0.14);
+    }
+
+    .camera-action--quiet {
+      border-color: rgba(246, 236, 216, 0.12);
+      color: rgba(246, 236, 216, 0.46);
+      background: transparent;
+    }
+
+    .camera-layer.is-pip {
+      display: block;
+      padding: 0;
+      pointer-events: none;
+    }
+
+    .camera-layer.is-pip .camera-backdrop {
+      display: none;
+    }
+
+    .camera-layer.is-pip .camera-card {
+      position: fixed;
+      right: 22px;
+      bottom: 22px;
+      width: 260px;
+      padding: 10px;
+      pointer-events: auto;
+      transform: none;
+    }
+
+    .camera-layer.is-pip .camera-head {
+      padding: 2px 3px 8px;
+    }
+
+    .camera-layer.is-pip .camera-title {
+      font-size: 7px;
+    }
+
+    .camera-layer.is-pip .camera-view {
+      border-radius: 15px;
+    }
+
+    .camera-layer.is-pip .camera-copy,
+    .camera-layer.is-pip .camera-actions {
+      display: none;
+    }
+
+    .camera-layer.is-pip .camera-status {
+      right: 7px;
+      bottom: 7px;
+      left: 7px;
+      padding: 6px 8px;
+      font-size: 7px;
+    }
+
+    .camera-layer.is-pip .hold-meter {
+      right: 15px;
+      bottom: 43px;
+      left: 15px;
+    }
+
+    .camera-layer.is-pip .icon-button {
+      width: 24px;
+      height: 24px;
+    }
+
+    .editor-layer,
+    .letter-layer {
+      position: fixed;
+      z-index: 120;
+      inset: 0;
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 380ms ease, visibility 380ms;
+    }
+
+    .editor-layer.is-open,
+    .letter-layer.is-open {
+      opacity: 1;
+      visibility: visible;
+    }
+
+    .editor-backdrop,
+    .letter-backdrop {
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(circle at 50% 38%, rgba(26, 67, 57, 0.42), transparent 42%),
+        rgba(2, 14, 16, 0.82);
+      backdrop-filter: blur(15px);
+    }
+
+    .editor {
+      position: absolute;
+      top: 0;
+      right: 0;
+      bottom: 0;
+      width: min(620px, 100vw);
+      overflow: auto;
+      padding: 42px 44px 48px;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at 100% 0%, rgba(217, 185, 116, 0.17), transparent 28%),
+        var(--paper);
+      box-shadow: -28px 0 90px rgba(0, 0, 0, 0.38);
+      transform: translateX(40px);
+      transition: transform 520ms cubic-bezier(0.2, 0.8, 0.2, 1);
+      scrollbar-width: thin;
+      scrollbar-color: rgba(128, 50, 56, 0.25) transparent;
+    }
+
+    .editor-layer.is-open .editor {
+      transform: translateX(0);
+    }
+
+    .editor::before {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 8px;
+      content: "";
+      background: repeating-linear-gradient(90deg, var(--berry) 0 20px, var(--paper) 20px 24px);
+      opacity: 0.8;
+    }
+
+    .editor__close {
+      position: absolute;
+      top: 23px;
+      right: 23px;
+      border-color: rgba(24, 51, 46, 0.18);
+      color: rgba(24, 51, 46, 0.54);
+    }
+
+    .editor__eyebrow {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      color: var(--berry);
+      font-size: 8px;
+      font-weight: 700;
+      letter-spacing: 0.22em;
+    }
+
+    .editor__eyebrow::before {
+      width: 22px;
+      height: 1px;
+      content: "";
+      background: currentColor;
+    }
+
+    .editor h2 {
+      margin: 18px 0 6px;
+      font-family: var(--serif);
+      font-size: 42px;
+      font-weight: 400;
+      line-height: 1;
+      letter-spacing: -0.045em;
+    }
+
+    .editor__intro {
+      margin: 0 0 25px;
+      color: rgba(24, 51, 46, 0.56);
+      font-family: var(--serif);
+      font-size: 12px;
+      line-height: 1.8;
+      letter-spacing: 0.05em;
+    }
+
+    .editor-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      margin-bottom: 15px;
+    }
+
+    .field label {
+      color: rgba(24, 51, 46, 0.62);
+      font-size: 9px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+    }
+
+    .field input,
+    .field textarea {
+      width: 100%;
+      border: 1px solid rgba(24, 51, 46, 0.16);
+      border-radius: 9px;
+      color: var(--ink);
+      background: rgba(255, 255, 255, 0.33);
+      font-family: var(--serif);
+      font-size: 13px;
+      line-height: 1.7;
+      letter-spacing: 0.04em;
+      transition: border-color 180ms ease, background 180ms ease;
+    }
+
+    .field input {
+      height: 41px;
+      padding: 0 12px;
+    }
+
+    .field textarea {
+      min-height: 70px;
+      padding: 9px 12px;
+      resize: vertical;
+    }
+
+    .field input:focus,
+    .field textarea:focus {
+      border-color: rgba(128, 50, 56, 0.5);
+      background: rgba(255, 255, 255, 0.54);
+      outline: none;
+    }
+
+    .field--full {
+      grid-column: 1 / -1;
+    }
+
+    .memory-editor {
+      margin: 22px 0 5px;
+      padding: 0;
+      border: 0;
+    }
+
+    .memory-editor legend {
+      margin-bottom: 12px;
+      color: var(--berry);
+      font-family: var(--serif);
+      font-size: 17px;
+      letter-spacing: 0.06em;
+    }
+
+    .memory-editor__item {
+      margin-bottom: 13px;
+      padding: 13px;
+      border: 1px solid rgba(24, 51, 46, 0.1);
+      border-radius: 13px;
+      background: rgba(255, 255, 255, 0.2);
+    }
+
+    .memory-editor__item .field:last-child {
+      margin-bottom: 0;
+    }
+
+    .editor__note {
+      margin: 10px 0 0;
+      color: rgba(24, 51, 46, 0.43);
+      font-size: 9px;
+      line-height: 1.6;
+    }
+
+    .editor__actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 9px;
+      margin-top: 23px;
+    }
+
+    .paper-button {
+      min-height: 42px;
+      padding: 0 17px;
+      border-radius: 999px;
+      cursor: pointer;
+      font-size: 9px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      transition: transform 180ms ease, background 180ms ease;
+    }
+
+    .paper-button:hover {
+      transform: translateY(-1px);
+    }
+
+    .paper-button--primary {
+      border: 1px solid var(--berry);
+      color: var(--paper);
+      background: var(--berry);
+      box-shadow: 0 8px 18px rgba(128, 50, 56, 0.16);
+    }
+
+    .paper-button--secondary {
+      border: 1px solid rgba(24, 51, 46, 0.18);
+      color: var(--ink);
+      background: transparent;
+    }
+
+    .link-output {
+      display: none;
+      margin-top: 14px;
+      padding: 12px;
+      border: 1px dashed rgba(24, 51, 46, 0.2);
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.28);
+    }
+
+    .link-output.is-visible {
+      display: block;
+    }
+
+    .link-output label {
+      display: block;
+      margin-bottom: 7px;
+      color: rgba(24, 51, 46, 0.54);
+      font-size: 8px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+    }
+
+    .link-output input {
+      width: 100%;
+      height: 35px;
+      padding: 0 9px;
+      border: 1px solid rgba(24, 51, 46, 0.15);
+      border-radius: 7px;
+      color: var(--ink);
+      background: rgba(255, 255, 255, 0.46);
+      font-size: 10px;
+    }
+
+    .letter {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: min(630px, calc(100vw - 40px));
+      max-height: calc(100vh - 48px);
+      overflow: auto;
+      padding: 51px 56px 41px;
+      border: 1px solid rgba(217, 185, 116, 0.72);
+      border-radius: 5px;
+      color: var(--ink);
+      background:
+        linear-gradient(rgba(255, 255, 255, 0.2), transparent 32%),
+        var(--cream);
+      box-shadow: 0 42px 110px rgba(0, 0, 0, 0.56), inset 0 0 0 8px rgba(128, 50, 56, 0.03);
+      opacity: 0;
+      transform: translate(-50%, -46%) rotate(-1deg) scale(0.95);
+      transition: opacity 450ms ease, transform 620ms cubic-bezier(0.2, 1, 0.3, 1);
+      scrollbar-width: thin;
+      scrollbar-color: rgba(128, 50, 56, 0.25) transparent;
+    }
+
+    .letter-layer.is-open .letter {
+      opacity: 1;
+      transform: translate(-50%, -50%) rotate(0) scale(1);
+    }
+
+    .letter::before {
+      position: absolute;
+      inset: 13px;
+      border: 1px solid rgba(128, 50, 56, 0.15);
+      content: "";
+      pointer-events: none;
+    }
+
+    .letter::after {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 8px;
+      content: "";
+      background: repeating-linear-gradient(90deg, var(--berry) 0 20px, var(--cream) 20px 24px);
+      opacity: 0.82;
+    }
+
+    .letter__close {
+      position: absolute;
+      z-index: 3;
+      top: 22px;
+      right: 22px;
+      border-color: rgba(24, 51, 46, 0.17);
+      color: rgba(24, 51, 46, 0.52);
+    }
+
+    .letter__stamp {
+      position: absolute;
+      top: 38px;
+      right: 38px;
+      display: grid;
+      width: 58px;
+      height: 58px;
+      place-items: center;
+      border: 1px solid rgba(128, 50, 56, 0.42);
+      border-radius: 50%;
+      color: var(--berry);
+      font-family: var(--serif);
+      font-size: 16px;
+      line-height: 1;
+      transform: rotate(8deg);
+    }
+
+    .letter__stamp::after {
+      position: absolute;
+      inset: 6px;
+      border: 1px dashed rgba(128, 50, 56, 0.3);
+      border-radius: inherit;
+      content: "";
+    }
+
+    .letter__overline {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      color: var(--berry);
+      font-size: 8px;
+      font-weight: 700;
+      letter-spacing: 0.24em;
+    }
+
+    .letter__overline::before {
+      width: 22px;
+      height: 1px;
+      content: "";
+      background: currentColor;
+    }
+
+    .letter h2 {
+      margin: 23px 0 5px;
+      color: var(--ink);
+      font-family: var(--serif);
+      font-size: clamp(45px, 6vw, 66px);
+      font-weight: 400;
+      line-height: 0.93;
+      letter-spacing: -0.06em;
+    }
+
+    .letter h2 em {
+      display: block;
+      color: var(--berry);
+      font-size: 0.54em;
+      font-weight: 400;
+      letter-spacing: -0.025em;
+    }
+
+    .letter__to {
+      margin: 17px 0 0;
+      color: var(--berry);
+      font-family: var(--serif);
+      font-size: 16px;
+      letter-spacing: 0.07em;
+    }
+
+    .letter__ornament {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin: 23px 0;
+      color: var(--gold);
+    }
+
+    .letter__ornament::before,
+    .letter__ornament::after {
+      height: 1px;
+      flex: 1;
+      content: "";
+      background: rgba(24, 51, 46, 0.13);
+    }
+
+    .letter__ornament svg {
+      width: 24px;
+      height: 24px;
+    }
+
+    .letter__body {
+      white-space: pre-wrap;
+      font-family: var(--serif);
+      font-size: 14px;
+      line-height: 2.02;
+      letter-spacing: 0.065em;
+    }
+
+    .letter__memories {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin-top: 22px;
+    }
+
+    .letter__memories span {
+      padding: 6px 10px;
+      border: 1px solid rgba(128, 50, 56, 0.16);
+      border-radius: 999px;
+      color: rgba(24, 51, 46, 0.62);
+      background: rgba(128, 50, 56, 0.035);
+      font-family: var(--serif);
+      font-size: 9px;
+      letter-spacing: 0.04em;
+    }
+
+    .letter__signature {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 18px;
+      margin-top: 23px;
+      color: rgba(24, 51, 46, 0.5);
+      font-size: 8px;
+      letter-spacing: 0.11em;
+    }
+
+    .letter__signature strong {
+      display: block;
+      margin-top: 5px;
+      color: var(--ink);
+      font-family: var(--serif);
+      font-size: 15px;
+      font-weight: 400;
+      letter-spacing: 0.07em;
+    }
+
+    .letter__flourish {
+      width: 82px;
+      height: 38px;
+      color: var(--berry);
+      opacity: 0.55;
+    }
+
+    .letter__actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 26px;
+    }
+
+    .toast {
+      position: fixed;
+      z-index: 150;
+      top: 23px;
+      left: 50%;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      max-width: calc(100vw - 32px);
+      padding: 10px 16px;
+      border: 1px solid rgba(244, 217, 144, 0.33);
+      border-radius: 999px;
+      color: var(--cream);
+      background: rgba(5, 27, 29, 0.9);
+      box-shadow: 0 13px 38px rgba(0, 0, 0, 0.34);
+      font-family: var(--serif);
+      font-size: 11px;
+      letter-spacing: 0.05em;
+      opacity: 0;
+      transform: translate(-50%, -14px);
+      visibility: hidden;
+      backdrop-filter: blur(14px);
+      transition: opacity 220ms ease, transform 300ms ease, visibility 220ms;
+      white-space: nowrap;
+    }
+
+    .toast.is-visible {
+      opacity: 1;
+      transform: translate(-50%, 0);
+      visibility: visible;
+    }
+
+    .toast i {
+      color: var(--gold-bright);
+      font-style: normal;
+    }
+
+    .modal-open {
+      overflow: hidden;
+    }
+
+    .confetti-piece {
+      position: fixed;
+      z-index: 145;
+      width: 6px;
+      height: 11px;
+      border-radius: 1px;
+      pointer-events: none;
+      will-change: transform, opacity;
+    }
+
+    @keyframes enterUp {
+      from {
+        opacity: 0;
+        transform: translateY(20px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @keyframes enterDown {
+      from {
+        opacity: 0;
+        transform: translateY(-11px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @keyframes stageEnter {
+      from {
+        opacity: 0;
+        transform: translateY(24px) rotateY(6deg);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) rotateY(0);
+      }
+    }
+
+    @keyframes breathe {
+      from {
+        opacity: 0.2;
+        transform: scale(0.94);
+      }
+      to {
+        opacity: 0.35;
+        transform: scale(1.08);
+      }
+    }
+
+    @keyframes twinkle {
+      from {
+        opacity: calc(var(--alpha) * 0.42);
+        transform: scale(0.7);
+      }
+      to {
+        opacity: var(--alpha);
+        transform: scale(1.12);
+      }
+    }
+
+    @keyframes lightPulse {
+      from {
+        opacity: 0.72;
+        filter: drop-shadow(0 0 3px rgba(250, 212, 125, 0.5));
+      }
+      to {
+        opacity: 1;
+        filter: drop-shadow(0 0 10px rgba(250, 212, 125, 0.98));
+      }
+    }
+
+    @keyframes musicBar {
+      from {
+        transform: scaleY(0.42);
+      }
+      to {
+        transform: scaleY(1);
+      }
+    }
+
+    @keyframes scan {
+      0% {
+        top: -20%;
+      }
+      55%,
+      100% {
+        top: 100%;
+      }
+    }
+
+    @keyframes giftHalo {
+      0%,
+      100% {
+        opacity: 0.15;
+        transform: scale(0.9);
+      }
+      50% {
+        opacity: 0.6;
+        transform: scale(1.12);
+      }
+    }
+
+    @media (max-width: 1120px) {
+      .experience {
+        grid-template-columns: minmax(340px, 0.75fr) minmax(510px, 1.25fr);
+        gap: 36px;
+      }
+
+      .stage {
+        width: min(100%, 650px);
+      }
+    }
+
+    @media (max-width: 900px) {
+      .topbar,
+      .page-footer {
+        width: min(100% - 40px, 680px);
+      }
+
+      .experience {
+        grid-template-columns: 1fr;
+        width: min(100% - 40px, 680px);
+        gap: 46px;
+        padding-top: 44px;
+      }
+
+      .story {
+        max-width: 620px;
+      }
+
+      h1 {
+        font-size: clamp(69px, 14vw, 104px);
+      }
+
+      .stage-wrap {
+        min-height: auto;
+      }
+
+      .stage {
+        width: min(100%, 650px);
+      }
+
+      .globe {
+        width: clamp(360px, 75vw, 540px);
+      }
+    }
+
+    @media (max-width: 620px) {
+      .topbar {
+        padding-top: 18px;
+      }
+
+      .brand__seal {
+        width: 36px;
+        height: 36px;
+        font-size: 14px;
+      }
+
+      .brand__name {
+        font-size: 8px;
+      }
+
+      .topbar-button {
+        min-height: 33px;
+        padding: 0 10px;
+        font-size: 8px;
+      }
+
+      .music-toggle > span:last-child {
+        display: none;
+      }
+
+      .experience {
+        padding-top: 36px;
+      }
+
+      h1 {
+        font-size: clamp(55px, 17.8vw, 83px);
+      }
+
+      .title-universe {
+        margin-left: 0.24em;
+      }
+
+      .lede {
+        margin-top: 22px;
+        font-size: 14px;
+      }
+
+      .ritual {
+        margin-top: 21px;
+      }
+
+      .ritual-card {
+        padding: 16px;
+      }
+
+      .gesture-key {
+        gap: 8px 13px;
+      }
+
+      .stage {
+        width: 100%;
+        aspect-ratio: 0.92;
+      }
+
+      .globe {
+        width: min(90vw, 440px);
+      }
+
+      .memory-star {
+        width: 65px;
+        height: 65px;
+      }
+
+      .memory-star:nth-of-type(1) {
+        --x: 72%;
+        --y: 6%;
+      }
+
+      .memory-star:nth-of-type(2) {
+        --x: 92%;
+        --y: 48%;
+      }
+
+      .memory-star:nth-of-type(3) {
+        --x: 13%;
+        --y: 83%;
+      }
+
+      .memory-star__icon {
+        font-size: 23px;
+      }
+
+      .memory-star__label {
+        font-size: 7px;
+      }
+
+      .stage-hint {
+        bottom: -1%;
+        font-size: 7px;
+      }
+
+      .page-footer {
+        padding-bottom: 16px;
+      }
+
+      .page-footer span:nth-child(2) {
+        display: none;
+      }
+
+      .camera-layer {
+        padding: 16px;
+      }
+
+      .camera-card {
+        padding: 12px;
+      }
+
+      .camera-copy h3 {
+        font-size: 20px;
+      }
+
+      .camera-layer.is-pip .camera-card {
+        right: 12px;
+        bottom: 12px;
+        width: 180px;
+        padding: 8px;
+      }
+
+      .camera-layer.is-pip .camera-status {
+        font-size: 6px;
+      }
+
+      .camera-layer.is-pip .camera-gesture {
+        font-size: 11px;
+      }
+
+      .editor {
+        width: 100%;
+        padding: 42px 23px 36px;
+      }
+
+      .editor h2 {
+        font-size: 35px;
+      }
+
+      .editor-grid {
+        grid-template-columns: 1fr;
+        gap: 0;
+      }
+
+      .letter {
+        width: calc(100vw - 26px);
+        max-height: calc(100vh - 26px);
+        padding: 43px 27px 30px;
+      }
+
+      .letter::before {
+        inset: 9px;
+      }
+
+      .letter__close {
+        top: 17px;
+        right: 17px;
+      }
+
+      .letter__stamp {
+        top: 35px;
+        right: 23px;
+        width: 48px;
+        height: 48px;
+        font-size: 14px;
+      }
+
+      .letter h2 {
+        font-size: 47px;
+      }
+
+      .letter__body {
+        font-size: 13px;
+      }
+
+      .toast {
+        top: 14px;
+        font-size: 10px;
+      }
+    }
+
+    @media (max-width: 390px) {
+      .topbar__actions {
+        gap: 6px;
+      }
+
+      .editor-hint span {
+        display: none;
+      }
+
+      .gesture-key {
+        display: none;
+      }
+    }
+
+    @media (max-height: 760px) and (min-width: 901px) {
+      .topbar {
+        padding-top: 17px;
+      }
+
+      .experience {
+        padding-top: 17px;
+        padding-bottom: 27px;
+      }
+
+      .globe {
+        width: clamp(350px, 60vh, 500px);
+      }
+
+      .stage-wrap {
+        min-height: 580px;
+      }
+
+      .lede {
+        margin-top: 19px;
+      }
+
+      .ritual {
+        margin-top: 18px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *,
+      *::before,
+      *::after {
+        scroll-behavior: auto !important;
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="ambient" aria-hidden="true">
+    <div class="aurora aurora--one"></div>
+    <div class="aurora aurora--two"></div>
+    <div class="stars" id="stars"></div>
+    <canvas id="pageSnow"></canvas>
+    <svg class="landscape" viewBox="0 0 1600 360" fill="none" preserveAspectRatio="none">
+      <defs>
+        <linearGradient id="hill" x1="800" y1="132" x2="800" y2="360" gradientUnits="userSpaceOnUse">
+          <stop stop-color="#163f38"/>
+          <stop offset="1" stop-color="#071f22"/>
+        </linearGradient>
+      </defs>
+      <path d="M0 256C149 183 262 187 387 231C524 280 664 251 779 200C914 141 1040 142 1167 207C1280 265 1400 256 1600 166V360H0V256Z" fill="#103532" fill-opacity=".7"/>
+      <path d="M0 298C165 226 292 244 423 286C558 329 692 298 831 248C989 191 1105 209 1239 268C1358 321 1470 313 1600 257V360H0V298Z" fill="url(#hill)"/>
+      <path d="M0 299C165 227 292 245 423 287C558 330 692 299 831 249C989 192 1105 210 1239 269C1358 322 1470 314 1600 258" stroke="#d6ddcc" stroke-opacity=".25" stroke-width="2"/>
+      <g fill="#062124" opacity=".68">
+        <path d="M130 302 152 219 175 302H130Z"/>
+        <path d="M165 309 183 246 202 309H165Z"/>
+        <path d="M1375 307 1397 230 1420 307H1375Z"/>
+        <path d="M1453 315 1475 236 1498 315H1453Z"/>
+      </g>
+    </svg>
+  </div>
+
+  <div class="page">
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand__seal">25</span>
+        <span class="brand__name">
+          A Christmas Universe
+          <small id="headerDedication">只为你亮起的一整个冬夜</small>
+        </span>
+      </div>
+      <div class="topbar__actions">
+        <button class="topbar-button music-toggle" id="musicToggle" type="button" aria-pressed="false" aria-label="开启背景音乐">
+          <span class="music-toggle__bars" aria-hidden="true"><i></i><i></i><i></i></span>
+          <span>音乐</span>
+        </button>
+        <button class="topbar-button editor-hint" id="openEditor" type="button" aria-label="改成我们的故事">
+          <svg viewBox="0 0 16 16" fill="none" aria-hidden="true">
+            <path d="M3 11.2V13h1.8L13 4.8 11.2 3 3 11.2Z" stroke="currentColor" stroke-width="1.1" stroke-linejoin="round"/>
+            <path d="m9.8 11.2 2 2M11.2 3l1.8 1.8" stroke="currentColor" stroke-width="1.1" stroke-linecap="round"/>
+          </svg>
+          <span>改成我们的故事</span>
+        </button>
+      </div>
+    </header>
+
+    <main class="experience">
+      <section class="story" aria-labelledby="pageTitle">
+        <p class="eyebrow">A PRIVATE CHRISTMAS · 只给你</p>
+        <div class="nameplate">TO <strong id="toName">亲爱的同谋</strong></div>
+        <h1 id="pageTitle">
+          <span class="title-small">a little</span>
+          <span class="title-main">Christmas</span>
+          <span class="title-universe">Universe</span>
+        </h1>
+
+        <p class="lede" id="ledeText">
+          今年没有寄卡片。<br>
+          我留了一整个冬夜给你，等你亲手把灯点亮。
+        </p>
+
+        <div class="ritual">
+          <div class="ritual__head">
+            <span class="ritual__step" id="stepLabel">YOUR FIRST MOVE · 01 / 03</span>
+            <span class="ritual__pips" aria-hidden="true">
+              <i class="is-active"></i><i></i><i></i>
+            </span>
+          </div>
+          <div class="ritual-card">
+            <p class="ritual-card__label" id="cardLabel">THE CAMERA IS THE KEY</p>
+            <h2 id="cardTitle">先用手掌，融化这片冰</h2>
+            <p id="cardText">镜头只会看见你的手势。把手掌张开，放进画面，保持一秒。</p>
+            <button class="primary-action" id="primaryAction" type="button">
+              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path d="M9 11V7.5a1.8 1.8 0 1 1 3.6 0V10m0-1v-3a1.8 1.8 0 1 1 3.6 0v4m0-1.5v-2a1.8 1.8 0 1 1 3.6 0v6.3c0 5.1-3 8.2-7.8 8.2-4 0-6.4-2.1-8-5.4L2.6 12a1.9 1.9 0 0 1 3.3-1.8L9 14.5" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+              <span>允许镜头，接住今晚</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="gesture-key" aria-label="手势步骤">
+          <span><b>✋</b> 手掌融雪</span>
+          <span><b>⊙</b> 捏星挂树</span>
+          <span><b>🤲</b> 双手拥抱</span>
+        </div>
+        <p class="privacy-note">
+          <svg viewBox="0 0 16 16" fill="none" aria-hidden="true">
+            <rect x="3.2" y="7" width="9.6" height="7" rx="2" stroke="currentColor" stroke-width="1.1"/>
+            <path d="M5.4 7V4.8a2.6 2.6 0 0 1 5.2 0V7" stroke="currentColor" stroke-width="1.1"/>
+          </svg>
+          摄像头画面只在本地识别，不会上传或保存 · 首次使用需联网加载手势模型
+        </p>
+      </section>
+
+      <section class="stage-wrap">
+        <div class="stage" id="stage" aria-label="互动圣诞宇宙">
+          <div class="orbit-line" aria-hidden="true"></div>
+          <div class="globe" id="globe">
+            <div class="world" id="world">
+              <svg viewBox="0 0 600 600" id="treeScene" role="img" aria-label="月夜中的圣诞树和一间小屋">
+                <defs>
+                  <radialGradient id="sky" cx="0" cy="0" r="1" gradientTransform="translate(426 105) rotate(126) scale(430)" gradientUnits="userSpaceOnUse">
+                    <stop stop-color="#35675e"/>
+                    <stop offset=".51" stop-color="#16464a"/>
+                    <stop offset="1" stop-color="#071e26"/>
+                  </radialGradient>
+                  <linearGradient id="snow" x1="310" y1="389" x2="294" y2="571" gradientUnits="userSpaceOnUse">
+                    <stop stop-color="#efecdc"/>
+                    <stop offset="1" stop-color="#aebdaf"/>
+                  </linearGradient>
+                  <linearGradient id="tree" x1="270" y1="224" x2="315" y2="473" gradientUnits="userSpaceOnUse">
+                    <stop stop-color="#36715d"/>
+                    <stop offset="1" stop-color="#0c3835"/>
+                  </linearGradient>
+                  <linearGradient id="house" x1="410" y1="385" x2="410" y2="500" gradientUnits="userSpaceOnUse">
+                    <stop stop-color="#8d4241"/>
+                    <stop offset="1" stop-color="#4f292d"/>
+                  </linearGradient>
+                  <filter id="moonGlow" x="-180%" y="-180%" width="460%" height="460%">
+                    <feGaussianBlur stdDeviation="19"/>
+                  </filter>
+                </defs>
+                <circle cx="300" cy="300" r="300" fill="url(#sky)"/>
+                <circle cx="426" cy="115" r="53" fill="#f1dfae" opacity=".18" filter="url(#moonGlow)"/>
+                <circle cx="426" cy="115" r="34" fill="#f2dfab"/>
+                <circle cx="415" cy="104" r="34" fill="#245156" opacity=".3"/>
+                <g fill="#f2dfad">
+                  <circle cx="93" cy="106" r="1.8" opacity=".7"/>
+                  <circle cx="160" cy="70" r="1.1" opacity=".55"/>
+                  <circle cx="517" cy="181" r="1.5" opacity=".65"/>
+                  <circle cx="69" cy="228" r="1.2" opacity=".55"/>
+                  <circle cx="347" cy="60" r="1.3" opacity=".7"/>
+                  <path d="m214 69 1.8 5.2 5.2 1.8-5.2 1.8-1.8 5.2-1.8-5.2-5.2-1.8 5.2-1.8 1.8-5.2Z" opacity=".78"/>
+                </g>
+
+                <path d="M-36 460C67 401 151 422 236 466C324 511 429 505 637 407V637H-36V460Z" fill="#0c3132"/>
+                <g fill="#0a2b30" opacity=".7">
+                  <path d="m34 445 38-125 40 125H34Z"/>
+                  <path d="m-6 485 26-89 29 89H-6Z"/>
+                  <path d="m513 438 31-108 34 108H513Z"/>
+                </g>
+                <path d="M-15 511C89 441 171 447 260 502C346 556 458 531 627 454V622H-15V511Z" fill="url(#snow)"/>
+                <path d="M34 541C119 495 203 505 279 544C360 586 456 564 558 515" stroke="#fff9e8" stroke-width="6" stroke-linecap="round" opacity=".34"/>
+
+                <g>
+                  <rect x="373" y="397" width="137" height="102" rx="3" fill="url(#house)"/>
+                  <path d="m351 405 90-69 91 69v11H351v-11Z" fill="#e9e2ce"/>
+                  <path d="m373 408 69-53 70 53" stroke="#b9b9a8" stroke-width="2.4"/>
+                  <rect x="393" y="432" width="27" height="30" rx="2" fill="#f5d586" class="window-glow"/>
+                  <path d="M406 432v30M393 447h27" stroke="#74373b" stroke-width="2.2"/>
+                  <rect x="468" y="429" width="24" height="70" rx="11" fill="#3e292c"/>
+                  <path d="M436 397v-44h11v37" fill="#d9b974"/>
+                  <path d="M442 353c-6-14 5-22 7-31 9 13 4 23-7 31Z" fill="#c5c5b4" opacity=".6"/>
+                </g>
+
+                <g>
+                  <path d="M300 184 208 362h184L300 184Z" fill="url(#tree)"/>
+                  <path d="M300 276 191 441h218L300 276Z" fill="#174940"/>
+                  <path d="M300 358 176 490h248L300 358Z" fill="#0c3835"/>
+                  <rect x="291" y="478" width="18" height="46" rx="4" fill="#604036"/>
+                  <path d="M191 463C225 440 258 438 296 448M214 395C248 378 278 376 314 386M244 327C276 315 301 314 334 323" stroke="#e1e6d3" stroke-width="7" stroke-linecap="round" opacity=".65"/>
+                  <path d="m300 145 6 18.7 19.7 1.4-15.7 11.2 5.7 18.9-15.7-11.2-15.7 11.2 5.7-18.9-15.7-11.2 19.7-1.4L300 145Z" fill="#e7c77a"/>
+                </g>
+
+                <g class="bulb" fill="#f6da90">
+                  <circle cx="275" cy="249" r="4"/>
+                  <circle cx="319" cy="287" r="4"/>
+                  <circle cx="260" cy="321" r="4"/>
+                  <circle cx="325" cy="347" r="4"/>
+                  <circle cx="230" cy="383" r="4"/>
+                  <circle cx="294" cy="410" r="4"/>
+                  <circle cx="360" cy="414" r="4"/>
+                  <circle cx="197" cy="448" r="4"/>
+                  <circle cx="338" cy="463" r="4"/>
+                </g>
+
+                <g class="light-set light-set--0" fill="#f4d582">
+                  <circle cx="260" cy="286" r="3.8"/>
+                  <circle cx="240" cy="348" r="3.8"/>
+                  <circle cx="216" cy="410" r="3.8"/>
+                  <circle cx="242" cy="457" r="3.8"/>
+                </g>
+                <g class="light-set light-set--1" fill="#f4d582">
+                  <circle cx="336" cy="307" r="3.8"/>
+                  <circle cx="298" cy="367" r="3.8"/>
+                  <circle cx="334" cy="421" r="3.8"/>
+                  <circle cx="365" cy="457" r="3.8"/>
+                </g>
+                <g class="light-set light-set--2" fill="#f4d582">
+                  <circle cx="306" cy="244" r="3.8"/>
+                  <circle cx="268" cy="402" r="3.8"/>
+                  <circle cx="230" cy="477" r="3.8"/>
+                  <circle cx="187" cy="431" r="3.8"/>
+                </g>
+
+                <g class="memory-bauble memory-bauble--0">
+                  <path d="M266 244v-15" stroke="#d9b974" stroke-width="2"/>
+                  <circle cx="266" cy="262" r="16" fill="#a64a4e"/>
+                  <circle cx="260" cy="256" r="4" fill="#f0baa5" opacity=".45"/>
+                </g>
+                <g class="memory-bauble memory-bauble--1">
+                  <path d="M333 284v-15" stroke="#d9b974" stroke-width="2"/>
+                  <circle cx="333" cy="302" r="16" fill="#d9b974"/>
+                  <circle cx="327" cy="296" r="4" fill="#fff1bb" opacity=".55"/>
+                </g>
+                <g class="memory-bauble memory-bauble--2">
+                  <path d="M296 338v-15" stroke="#d9b974" stroke-width="2"/>
+                  <circle cx="296" cy="356" r="16" fill="#245c58"/>
+                  <circle cx="290" cy="350" r="4" fill="#b4ded0" opacity=".34"/>
+                </g>
+
+                <g fill="#f8f4e5" opacity=".75">
+                  <circle cx="89" cy="177" r="2.2"/>
+                  <circle cx="138" cy="224" r="1.5"/>
+                  <circle cx="293" cy="133" r="1.8"/>
+                  <circle cx="498" cy="284" r="1.4"/>
+                  <circle cx="76" cy="318" r="1.3"/>
+                  <circle cx="383" cy="218" r="1.8"/>
+                  <circle cx="457" cy="355" r="1.5"/>
+                  <circle cx="211" cy="550" r="1.5"/>
+                  <circle cx="422" cy="554" r="1.3"/>
+                  <circle cx="532" cy="462" r="1.7"/>
+                </g>
+              </svg>
+              <button class="gift-target" id="giftTarget" type="button" aria-label="用手捏住并拆开礼物">
+                <svg viewBox="0 0 64 64" fill="none" aria-hidden="true">
+                  <path d="M12 26h40v28H12V26Z" fill="#8b373c" stroke="#e8ca87" stroke-width="1.5"/>
+                  <path d="M8 18h48v12H8V18Z" fill="#a64a4e" stroke="#e8ca87" stroke-width="1.5"/>
+                  <path d="M32 18v36" stroke="#efd48e" stroke-width="5"/>
+                  <path d="M32 18c-9-1-14-5-13-10 6-1 11 3 13 10Zm0 0c9-1 14-5 13-10-6-1-11 3-13 10Z" stroke="#efd48e" stroke-width="4" stroke-linejoin="round"/>
+                </svg>
+              </button>
+            </div>
+            <div class="frost" aria-hidden="true"></div>
+            <div class="glass-dots" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+            <div class="tree-target" aria-hidden="true"></div>
+          </div>
+
+          <button class="memory-star" type="button" data-memory="0" aria-label="回忆一：一起大笑">
+            <span class="memory-star__number">01</span>
+            <span class="memory-star__icon" aria-hidden="true">✦</span>
+            <span class="memory-star__label">一起大笑</span>
+          </button>
+          <button class="memory-star" type="button" data-memory="1" aria-label="回忆二：一起撑住">
+            <span class="memory-star__number">02</span>
+            <span class="memory-star__icon" aria-hidden="true">❄</span>
+            <span class="memory-star__label">一起撑住</span>
+          </button>
+          <button class="memory-star" type="button" data-memory="2" aria-label="回忆三：还有以后">
+            <span class="memory-star__number">03</span>
+            <span class="memory-star__icon" aria-hidden="true">♡</span>
+            <span class="memory-star__label">还有以后</span>
+          </button>
+
+          <div class="stage-hint"><i>⊙</i><span id="stageHint">用拇指和食指捏住星星，再移到树上</span></div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="page-footer">
+      <span>PRIVATE UNIVERSE · 25 / 12 / 2026</span>
+      <span>Made by hand, opened by yours</span>
+      <span id="footerFrom">FROM 你的圣诞同伙</span>
+    </footer>
+  </div>
+
+  <div class="camera-layer" id="cameraLayer" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="cameraTitle">
+    <div class="camera-backdrop"></div>
+    <section class="camera-card" aria-labelledby="cameraTitle">
+      <div class="camera-head">
+        <div class="camera-title" id="cameraTitle">THE GESTURE KEY · 手势钥匙</div>
+        <button class="icon-button" id="closeCamera" type="button" aria-label="关闭摄像头">
+          <svg viewBox="0 0 16 16" fill="none" aria-hidden="true">
+            <path d="m4 4 8 8M12 4l-8 8" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>
+          </svg>
+        </button>
+      </div>
+      <div class="camera-view">
+        <video id="handVideo" autoplay muted playsinline></video>
+        <canvas id="handCanvas"></canvas>
+        <div class="camera-scan"></div>
+        <div class="camera-placeholder" id="cameraPlaceholder">
+          <svg viewBox="0 0 48 48" fill="none" aria-hidden="true">
+            <path d="M16 22v-8.5a3.5 3.5 0 0 1 7 0V20m0-1.5v-8a3.5 3.5 0 0 1 7 0V21m0-2v-4a3.5 3.5 0 0 1 7 0v10c0 9-5.4 14-13.6 14-6.8 0-10.8-3.4-13.2-8.8l-2.8-6.2a3.4 3.4 0 0 1 5.8-3.4L16 26" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          <div>
+            <strong>今晚的钥匙，是你的手</strong>
+            <span>在光线充足的地方，让整只手进入画面<br>影像只在本地识别，不会被保存</span>
+          </div>
+        </div>
+        <div class="camera-status" aria-live="polite">
+          <span id="cameraStatus">等待开启摄像头</span>
+          <span class="camera-gesture" id="cameraGesture">· · ·</span>
+        </div>
+        <div class="hold-meter" aria-hidden="true"><span id="holdMeter"></span></div>
+      </div>
+      <div class="camera-copy">
+        <h3 id="cameraInstruction">第一步：张开手掌，融化冰面</h3>
+        <p id="cameraSubtext">把手放到镜头前，保持约 1 秒。灯亮之前，今晚不会开始。</p>
+        <div class="camera-steps">
+          <span><b>✋</b> 融化冬夜</span>
+          <span><b>⊙</b> 挂上回忆</span>
+          <span><b>🤲</b> 拥抱星光</span>
+        </div>
+        <div class="camera-actions">
+          <button class="camera-action" id="enableCamera" type="button">启用摄像头</button>
+          <button class="camera-action camera-action--quiet" id="cancelCamera" type="button">稍后再说</button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <div class="hand-cursor" id="handCursor" aria-hidden="true"></div>
+
+  <div class="editor-layer" id="editorLayer" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="editorTitle">
+    <div class="editor-backdrop" data-close-editor></div>
+    <aside class="editor" aria-labelledby="editorTitle">
+      <button class="icon-button editor__close" type="button" aria-label="关闭编辑器" data-close-editor>
+        <svg viewBox="0 0 16 16" fill="none" aria-hidden="true">
+          <path d="m4 4 8 8M12 4l-8 8" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>
+        </svg>
+      </button>
+      <div class="editor__eyebrow">MAKE IT YOURS · 写成我们的故事</div>
+      <h2 id="editorTitle">换掉故事里的人。</h2>
+      <p class="editor__intro">改完保存，就能重新体验。所有内容只写进链接，不经过服务器。</p>
+
+      <form id="editorForm">
+        <div class="editor-grid">
+          <div class="field">
+            <label for="toField">发给谁</label>
+            <input id="toField" name="to" maxlength="24" autocomplete="off">
+          </div>
+          <div class="field">
+            <label for="fromField">你的署名</label>
+            <input id="fromField" name="from" maxlength="24" autocomplete="off">
+          </div>
+        </div>
+
+        <fieldset class="memory-editor">
+          <legend>三颗记忆星</legend>
+          <div class="memory-editor__item">
+            <div class="field">
+              <label for="memoryTitle0">第一颗标题</label>
+              <input id="memoryTitle0" data-title="0" maxlength="12">
+            </div>
+            <div class="field">
+              <label for="memoryText0">第一段回忆</label>
+              <textarea id="memoryText0" data-text="0" maxlength="90"></textarea>
+            </div>
+          </div>
+          <div class="memory-editor__item">
+            <div class="field">
+              <label for="memoryTitle1">第二颗标题</label>
+              <input id="memoryTitle1" data-title="1" maxlength="12">
+            </div>
+            <div class="field">
+              <label for="memoryText1">第二段回忆</label>
+              <textarea id="memoryText1" data-text="1" maxlength="90"></textarea>
+            </div>
+          </div>
+          <div class="memory-editor__item">
+            <div class="field">
+              <label for="memoryTitle2">第三颗标题</label>
+              <input id="memoryTitle2" data-title="2" maxlength="12">
+            </div>
+            <div class="field">
+              <label for="memoryText2">第三段回忆</label>
+              <textarea id="memoryText2" data-text="2" maxlength="90"></textarea>
+            </div>
+          </div>
+        </fieldset>
+
+        <div class="field">
+          <label for="blessingField">最后的祝福正文</label>
+          <textarea id="blessingField" maxlength="480" rows="7"></textarea>
+        </div>
+        <p class="editor__note">祝福正文支持换行。四段内容都会保存在专属链接里。</p>
+
+        <div class="editor__actions">
+          <button class="paper-button paper-button--primary" id="saveEditor" type="submit">保存并重新体验</button>
+          <button class="paper-button paper-button--secondary" id="copyShareLink" type="button">生成并复制专属链接</button>
+        </div>
+        <div class="link-output" id="linkOutput">
+          <label for="shareUrl">专属链接</label>
+          <input id="shareUrl" readonly>
+        </div>
+      </form>
+    </aside>
+  </div>
+
+  <div class="letter-layer" id="letterLayer" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="letterTitle">
+    <div class="letter-backdrop"></div>
+    <article class="letter">
+      <button class="icon-button letter__close" type="button" aria-label="收起祝福" data-close-letter>
+        <svg viewBox="0 0 16 16" fill="none" aria-hidden="true">
+          <path d="m4 4 8 8M12 4l-8 8" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>
+        </svg>
+      </button>
+      <div class="letter__stamp" aria-hidden="true">25<br>XII</div>
+      <div class="letter__overline">OPENED BY YOUR HANDS · 2026</div>
+      <h2 id="letterTitle"><em>Merry</em>Christmas</h2>
+      <p class="letter__to">给 <span id="letterTo">亲爱的同谋</span>：</p>
+      <div class="letter__ornament" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none">
+          <path d="m12 2 1.7 6.3L20 10l-6.3 1.7L12 18l-1.7-6.3L4 10l6.3-1.7L12 2Z" fill="currentColor"/>
+          <circle cx="5.5" cy="17.5" r="1" fill="currentColor" opacity=".55"/>
+          <circle cx="19" cy="16" r="1.2" fill="currentColor" opacity=".55"/>
+        </svg>
+      </div>
+      <div class="letter__body" id="letterBody"></div>
+      <div class="letter__memories" id="letterMemories"></div>
+      <div class="letter__signature">
+        <div>
+          WITH ALL MY WARMTH,
+          <strong id="letterFrom">你的圣诞同伙</strong>
+        </div>
+        <svg class="letter__flourish" viewBox="0 0 82 38" fill="none" aria-hidden="true">
+          <path d="M4 25c11-13 23-14 32-4 8 9-3 16-9 10-8-8 10-17 20-17 11 0 17 7 16 15" stroke="currentColor" stroke-width="1.1" stroke-linecap="round"/>
+          <path d="M67 17c4 0 7 2 10 5" stroke="currentColor" stroke-width="1.1" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <div class="letter__actions">
+        <button class="paper-button paper-button--primary" type="button" data-close-letter>收好这份祝福</button>
+        <button class="paper-button paper-button--secondary" id="replayStory" type="button">再看一次</button>
+        <button class="paper-button paper-button--secondary" id="saveStarMap" type="button">保存我们的星图</button>
+        <button class="paper-button paper-button--secondary" id="shareStory" type="button">分享这个夜晚</button>
+        <button class="paper-button paper-button--secondary" id="editFromLetter" type="button">改成我的版本</button>
+      </div>
+    </article>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite">
+    <i id="toastIcon">✦</i>
+    <span id="toastText"></span>
+  </div>
+
+  <script>
+    (() => {
+      "use strict";
+
+      const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      const body = document.body;
+      const stage = document.getElementById("stage");
+      const world = document.getElementById("world");
+      const globe = document.getElementById("globe");
+      const treeScene = document.getElementById("treeScene");
+      const handCursor = document.getElementById("handCursor");
+      const memoryStars = [...document.querySelectorAll(".memory-star")];
+      const pips = [...document.querySelectorAll(".ritual__pips i")];
+      const stepLabel = document.getElementById("stepLabel");
+      const cardLabel = document.getElementById("cardLabel");
+      const cardTitle = document.getElementById("cardTitle");
+      const cardText = document.getElementById("cardText");
+      const primaryAction = document.getElementById("primaryAction");
+      const primaryActionText = primaryAction.querySelector("span");
+      const stageHint = document.getElementById("stageHint");
+      const giftTarget = document.getElementById("giftTarget");
+      const cameraLayer = document.getElementById("cameraLayer");
+      const cameraPlaceholder = document.getElementById("cameraPlaceholder");
+      const cameraStatus = document.getElementById("cameraStatus");
+      const cameraGesture = document.getElementById("cameraGesture");
+      const cameraInstruction = document.getElementById("cameraInstruction");
+      const cameraSubtext = document.getElementById("cameraSubtext");
+      const holdMeter = document.getElementById("holdMeter");
+      const video = document.getElementById("handVideo");
+      const canvas = document.getElementById("handCanvas");
+      const context = canvas.getContext("2d");
+      const enableCamera = document.getElementById("enableCamera");
+      const cancelCamera = document.getElementById("cancelCamera");
+      const closeCamera = document.getElementById("closeCamera");
+      const musicToggle = document.getElementById("musicToggle");
+      const editorLayer = document.getElementById("editorLayer");
+      const openEditor = document.getElementById("openEditor");
+      const editorForm = document.getElementById("editorForm");
+      const linkOutput = document.getElementById("linkOutput");
+      const shareUrl = document.getElementById("shareUrl");
+      const letterLayer = document.getElementById("letterLayer");
+      const letterBody = document.getElementById("letterBody");
+      const letterMemories = document.getElementById("letterMemories");
+      const saveStarMap = document.getElementById("saveStarMap");
+      const shareStory = document.getElementById("shareStory");
+      const editFromLetter = document.getElementById("editFromLetter");
+      const replayStory = document.getElementById("replayStory");
+      const toast = document.getElementById("toast");
+      const toastIcon = document.getElementById("toastIcon");
+      const toastText = document.getElementById("toastText");
+      const toName = document.getElementById("toName");
+      const letterTo = document.getElementById("letterTo");
+      const letterFrom = document.getElementById("letterFrom");
+      const headerDedication = document.getElementById("headerDedication");
+      const footerFrom = document.getElementById("footerFrom");
+
+      const defaultData = {
+        to: "亲爱的同谋",
+        from: "你的圣诞同伙",
+        memories: [
+          {
+            title: "一起大笑",
+            text: "谢谢你把那么多普通日子，变成了我一想起来就会笑的片段。"
+          },
+          {
+            title: "一起撑住",
+            text: "世界偶尔很吵，但好在总有一个人，让我可以放心做自己。"
+          },
+          {
+            title: "还有以后",
+            text: "下一场雪、下一顿饭、下一次见面，我们都要继续算数。"
+          }
+        ],
+        blessing: "这一年辛苦啦。愿你被爱、被理解，也拥有随时重新出发的勇气。\n\n就算偶尔不发光也没关系，我会记得你本来就很亮。\n\n圣诞快乐，我最亲爱的同谋。"
+      };
+
+      const state = {
+        data: JSON.parse(JSON.stringify(defaultData)),
+        phase: "locked",
+        collected: new Set(),
+        currentMemory: -1,
+        cameraOpen: false,
+        cameraReady: false,
+        stream: null,
+        detector: null,
+        detectorPromise: null,
+        animationFrame: null,
+        lastVideoTime: -1,
+        palmStarted: 0,
+        embraceStarted: 0,
+        pinchStarted: 0,
+        pinchReleased: 0,
+        pinchActive: false,
+        grabbedMemory: -1,
+        giftPinchStarted: 0,
+        lastGesture: null,
+        lastTrigger: 0,
+        cursorWasVisible: false,
+        toastTimer: null,
+        lastFocus: null
+      };
+
+      function decodePayload() {
+        const hash = window.location.hash;
+        if (!hash.startsWith("#w=")) {
+          return;
+        }
+
+        try {
+          const encoded = hash.slice(3);
+          const base64 = encoded.replace(/-/g, "+").replace(/_/g, "/");
+          const padded = base64 + "=".repeat((4 - (base64.length % 4)) % 4);
+          const binary = atob(padded);
+          const bytes = Uint8Array.from(binary, (character) => character.charCodeAt(0));
+          const parsed = JSON.parse(new TextDecoder().decode(bytes));
+          state.data = normalizeData(parsed);
+          state.phase = "locked";
+        } catch (error) {
+          console.warn("Could not read the personalization payload.", error);
+        }
+      }
+
+      function normalizeData(raw) {
+        const source = raw && typeof raw === "object" ? raw : {};
+        const memories = Array.isArray(source.memories) ? source.memories : [];
+        return {
+          to: String(source.to || defaultData.to).slice(0, 24),
+          from: String(source.from || defaultData.from).slice(0, 24),
+          memories: defaultData.memories.map((fallback, index) => ({
+            title: String(memories[index]?.title || fallback.title).slice(0, 12),
+            text: String(memories[index]?.text || fallback.text).slice(0, 90)
+          })),
+          blessing: String(source.blessing || defaultData.blessing).slice(0, 480)
+        };
+      }
+
+      function encodeData(data) {
+        const bytes = new TextEncoder().encode(JSON.stringify(data));
+        let binary = "";
+        bytes.forEach((byte) => {
+          binary += String.fromCharCode(byte);
+        });
+        return btoa(binary).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+      }
+
+      function buildShareUrl() {
+        const base = window.location.href.split("#")[0];
+        return `${base}#w=${encodeData(state.data)}`;
+      }
+
+      function updateAddress(url) {
+        try {
+          history.replaceState(null, "", url);
+        } catch (error) {
+          window.location.hash = url.slice(url.indexOf("#"));
+        }
+      }
+
+      function renderPersonalization() {
+        const { to, from, memories, blessing } = state.data;
+        toName.textContent = to;
+        letterTo.textContent = to;
+        letterFrom.textContent = from;
+        headerDedication.textContent = `只给 ${to} 的一整个冬夜`;
+        footerFrom.textContent = `FROM ${from}`;
+        document.title = `A Christmas Universe for ${to}`;
+        memoryStars.forEach((star, index) => {
+          star.querySelector(".memory-star__label").textContent = memories[index].title;
+          star.setAttribute("aria-label", `回忆${index + 1}：${memories[index].title}`);
+        });
+        letterBody.textContent = blessing;
+        letterMemories.replaceChildren();
+        memories.forEach((memory) => {
+          const pill = document.createElement("span");
+          pill.textContent = memory.title;
+          letterMemories.appendChild(pill);
+        });
+      }
+
+      function showToast(message, icon = "✦") {
+        window.clearTimeout(state.toastTimer);
+        toastText.textContent = message;
+        toastIcon.textContent = icon;
+        toast.classList.add("is-visible");
+        state.toastTimer = window.setTimeout(() => {
+          toast.classList.remove("is-visible");
+        }, 2800);
+      }
+
+      function createStars() {
+        const container = document.getElementById("stars");
+        const fragment = document.createDocumentFragment();
+        const total = window.innerWidth < 700 ? 46 : 82;
+        for (let index = 0; index < total; index += 1) {
+          const star = document.createElement("span");
+          const size = Math.random() * 2 + 0.7;
+          star.className = "star";
+          star.style.left = `${Math.random() * 100}%`;
+          star.style.top = `${Math.random() * 72}%`;
+          star.style.setProperty("--size", `${size}px`);
+          star.style.setProperty("--alpha", `${Math.random() * 0.5 + 0.18}`);
+          star.style.setProperty("--duration", `${Math.random() * 4 + 2.8}s`);
+          star.style.setProperty("--delay", `${Math.random() * -8}s`);
+          fragment.appendChild(star);
+        }
+        container.appendChild(fragment);
+      }
+
+      function createSnow() {
+        const snowCanvas = document.getElementById("pageSnow");
+        const snowContext = snowCanvas.getContext("2d");
+        let width = 0;
+        let height = 0;
+        let flakes = [];
+        let previousTime = 0;
+
+        function resize() {
+          const ratio = Math.min(window.devicePixelRatio || 1, 2);
+          width = window.innerWidth;
+          height = window.innerHeight;
+          snowCanvas.width = Math.floor(width * ratio);
+          snowCanvas.height = Math.floor(height * ratio);
+          snowContext.setTransform(ratio, 0, 0, ratio, 0, 0);
+          const total = reducedMotion ? 26 : Math.min(105, Math.round(width / 14));
+          flakes = Array.from({ length: total }, () => makeFlake(true));
+        }
+
+        function makeFlake(initial = false) {
+          const depth = Math.random();
+          return {
+            x: Math.random() * width,
+            y: initial ? Math.random() * height : -9,
+            radius: depth * 1.9 + 0.5,
+            speed: depth * 0.48 + 0.16,
+            sway: Math.random() * 0.7 + 0.18,
+            phase: Math.random() * Math.PI * 2,
+            alpha: depth * 0.5 + 0.17
+          };
+        }
+
+        function draw(time) {
+          const delta = Math.min((time - previousTime) / 16.67, 2);
+          previousTime = time;
+          snowContext.clearRect(0, 0, width, height);
+          flakes.forEach((flake) => {
+            if (!reducedMotion) {
+              flake.y += flake.speed * delta;
+              flake.phase += 0.011 * delta;
+              flake.x += Math.sin(flake.phase) * flake.sway * 0.22 * delta;
+            }
+            if (flake.y > height + 8) {
+              Object.assign(flake, makeFlake());
+            }
+            snowContext.beginPath();
+            snowContext.arc(flake.x, flake.y, flake.radius, 0, Math.PI * 2);
+            snowContext.fillStyle = `rgba(255, 250, 238, ${flake.alpha})`;
+            snowContext.shadowColor = "rgba(245, 229, 192, .42)";
+            snowContext.shadowBlur = 3;
+            snowContext.fill();
+          });
+          snowContext.shadowBlur = 0;
+          if (!reducedMotion) {
+            requestAnimationFrame(draw);
+          }
+        }
+
+        resize();
+        requestAnimationFrame(draw);
+        window.addEventListener("resize", resize);
+      }
+
+      class ChristmasMusic {
+        constructor() {
+          this.context = null;
+          this.master = null;
+          this.delay = null;
+          this.timer = null;
+          this.nextTime = 0;
+          this.chordIndex = 0;
+          this.enabled = false;
+          this.started = false;
+        }
+
+        async start() {
+          if (!this.context) {
+            const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+            if (!AudioContextClass) {
+              return false;
+            }
+            this.context = new AudioContextClass();
+            this.master = this.context.createGain();
+            this.master.gain.value = 0;
+            this.delay = this.context.createDelay(2.2);
+            this.delay.delayTime.value = 0.42;
+            const feedback = this.context.createGain();
+            feedback.gain.value = 0.24;
+            const wet = this.context.createGain();
+            wet.gain.value = 0.2;
+            this.master.connect(this.context.destination);
+            this.master.connect(this.delay);
+            this.delay.connect(feedback);
+            feedback.connect(this.delay);
+            this.delay.connect(wet);
+            wet.connect(this.context.destination);
+            this.nextTime = this.context.currentTime + 0.12;
+            this.timer = window.setInterval(() => this.schedule(), 900);
+            this.schedule();
+          }
+
+          await this.context.resume();
+          this.master.gain.cancelScheduledValues(this.context.currentTime);
+          this.master.gain.setTargetAtTime(0.12, this.context.currentTime, 0.8);
+          this.enabled = true;
+          this.started = true;
+          musicToggle.setAttribute("aria-pressed", "true");
+          musicToggle.setAttribute("aria-label", "关闭背景音乐");
+          return true;
+        }
+
+        async toggle() {
+          if (!this.started) {
+            return this.start();
+          }
+          if (this.enabled) {
+            this.enabled = false;
+            this.master.gain.setTargetAtTime(0, this.context.currentTime, 0.25);
+            musicToggle.setAttribute("aria-pressed", "false");
+            musicToggle.setAttribute("aria-label", "开启背景音乐");
+            return false;
+          }
+          await this.context.resume();
+          this.enabled = true;
+          this.master.gain.setTargetAtTime(0.12, this.context.currentTime, 0.5);
+          musicToggle.setAttribute("aria-pressed", "true");
+          musicToggle.setAttribute("aria-label", "关闭背景音乐");
+          return true;
+        }
+
+        schedule() {
+          if (!this.context) {
+            return;
+          }
+          while (this.nextTime < this.context.currentTime + 1.7) {
+            this.scheduleChord(this.nextTime, this.chordIndex);
+            this.nextTime += 4;
+            this.chordIndex = (this.chordIndex + 1) % 4;
+          }
+        }
+
+        scheduleChord(time, index) {
+          const progression = [
+            [146.83, 220, 277.18, 329.63, 369.99],
+            [123.47, 185, 220, 293.66, 369.99],
+            [98, 146.83, 246.94, 369.99, 440],
+            [110, 164.81, 196, 246.94, 293.66]
+          ];
+          const melody = [
+            [587.33, 880, 739.99, 659.25],
+            [493.88, 739.99, 659.25, 587.33],
+            [392, 587.33, 739.99, 880],
+            [440, 659.25, 587.33, 493.88]
+          ];
+
+          progression[index].forEach((frequency, noteIndex) => {
+            this.playPad(frequency, time + noteIndex * 0.04, 4.4, noteIndex === 0 ? 0.09 : 0.055);
+          });
+
+          [0, 1.15, 2.55].forEach((offset, noteIndex) => {
+            this.playBell(melody[index][noteIndex], time + offset, noteIndex === 0 ? 0.08 : 0.05);
+          });
+        }
+
+        playPad(frequency, time, duration, volume) {
+          const oscillator = this.context.createOscillator();
+          const gain = this.context.createGain();
+          const filter = this.context.createBiquadFilter();
+          oscillator.type = "sine";
+          oscillator.frequency.value = frequency;
+          filter.type = "lowpass";
+          filter.frequency.value = 900;
+          gain.gain.setValueAtTime(0, time);
+          gain.gain.linearRampToValueAtTime(volume, time + 1.2);
+          gain.gain.setValueAtTime(volume, time + duration - 1.2);
+          gain.gain.linearRampToValueAtTime(0, time + duration);
+          oscillator.connect(filter);
+          filter.connect(gain);
+          gain.connect(this.master);
+          oscillator.start(time);
+          oscillator.stop(time + duration + 0.05);
+        }
+
+        playBell(frequency, time, volume) {
+          [1, 2.01, 3.98].forEach((multiple, harmonic) => {
+            const oscillator = this.context.createOscillator();
+            const gain = this.context.createGain();
+            oscillator.type = "sine";
+            oscillator.frequency.value = frequency * multiple;
+            const harmonicVolume = volume / (harmonic + 1.9);
+            gain.gain.setValueAtTime(0, time);
+            gain.gain.linearRampToValueAtTime(harmonicVolume, time + 0.015);
+            gain.gain.exponentialRampToValueAtTime(0.0001, time + 2.1);
+            oscillator.connect(gain);
+            gain.connect(this.master);
+            oscillator.start(time);
+            oscillator.stop(time + 2.2);
+          });
+        }
+
+        chime(level = 0) {
+          if (!this.context || !this.enabled) {
+            return;
+          }
+          const notes = [587.33, 659.25, 783.99, 880];
+          this.playBell(notes[Math.min(level, notes.length - 1)], this.context.currentTime + 0.02, 0.12);
+        }
+      }
+
+      const music = new ChristmasMusic();
+
+      function setCard(step, label, title, text, actionText, disabled = false) {
+        stepLabel.textContent = step;
+        cardLabel.textContent = label;
+        cardTitle.textContent = title;
+        cardText.textContent = text;
+        primaryActionText.textContent = actionText;
+        primaryAction.disabled = disabled;
+        pips.forEach((pip, index) => {
+          pip.classList.toggle("is-active", index <= state.collected.size);
+        });
+      }
+
+      function setCameraInstruction(title, subtext) {
+        cameraInstruction.textContent = title;
+        cameraSubtext.textContent = subtext;
+      }
+
+      function handlePrimaryAction() {
+        if (!state.cameraOpen && state.phase !== "letter") {
+          openCameraGate();
+          return;
+        }
+        if (state.phase === "locked") {
+          openCameraGate();
+          return;
+        }
+        if (state.phase === "complete") {
+          openLetter();
+        }
+      }
+
+      async function openCameraGate() {
+        state.lastFocus = document.activeElement;
+        state.cameraOpen = true;
+        cameraLayer.classList.add("is-open");
+        cameraLayer.setAttribute("aria-hidden", "false");
+        body.classList.add("modal-open");
+        await music.start();
+        if (!state.stream) {
+          await startCamera();
+        } else {
+          runDetection();
+        }
+        window.setTimeout(() => enableCamera.focus(), 250);
+      }
+
+      async function startCamera() {
+        enableCamera.disabled = true;
+        enableCamera.textContent = "正在唤醒镜头…";
+        cameraStatus.textContent = "正在请求摄像头权限";
+
+        try {
+          if (!window.isSecureContext) {
+            throw new Error("insecure-context");
+          }
+          if (!navigator.mediaDevices?.getUserMedia) {
+            throw new Error("camera-unsupported");
+          }
+
+          if (state.stream) {
+            state.stream.getTracks().forEach((track) => track.stop());
+          }
+
+          state.stream = await navigator.mediaDevices.getUserMedia({
+            audio: false,
+            video: {
+              facingMode: "user",
+              width: { ideal: 640 },
+              height: { ideal: 480 }
+            }
+          });
+          video.srcObject = state.stream;
+          await video.play();
+          cameraPlaceholder.classList.add("is-hidden");
+          cameraLayer.classList.add("is-scanning");
+          cameraStatus.textContent = "正在加载手势模型…";
+          setCameraInstruction("第一步：张开手掌，融化冰面", "把手放到镜头前，保持约 1 秒。灯亮之前，今晚不会开始。");
+
+          await loadDetector();
+          state.cameraReady = true;
+          cameraStatus.textContent = "把手掌放进画面";
+          enableCamera.textContent = "继续识别";
+          if (state.phase !== "locked") {
+            cameraLayer.classList.add("is-pip");
+            cameraStatus.textContent = state.phase === "complete" ? "捏住树下的礼物" : "继续用手势完成今晚";
+            body.classList.remove("modal-open");
+          }
+          runDetection();
+        } catch (error) {
+          if (state.stream) {
+            state.stream.getTracks().forEach((track) => track.stop());
+            state.stream = null;
+          }
+          video.srcObject = null;
+          cameraPlaceholder.classList.remove("is-hidden");
+          cameraLayer.classList.remove("is-scanning");
+          state.cameraReady = false;
+          enableCamera.disabled = false;
+          enableCamera.textContent = "重新尝试";
+
+          if (error?.name === "NotAllowedError") {
+            cameraStatus.textContent = "摄像头权限未开启";
+            setCameraInstruction("需要在浏览器里允许镜头", "点浏览器地址栏旁的权限图标，允许摄像头，然后重新尝试。今晚必须由你的手开启。");
+          } else if (error?.name === "NotFoundError") {
+            cameraStatus.textContent = "没有找到摄像头";
+            setCameraInstruction("没有找到可用镜头", "请换一台带摄像头的设备，或检查系统是否禁止浏览器访问摄像头。");
+          } else if (error?.message === "insecure-context") {
+            cameraStatus.textContent = "当前链接不安全";
+            setCameraInstruction("请使用 HTTPS 打开", "摄像头只能在安全网页里启动。请把页面部署到 HTTPS 后再分享。");
+          } else {
+            cameraStatus.textContent = "手势模型加载失败";
+            setCameraInstruction("钥匙暂时没有加载出来", "请检查网络后重试。首次使用需要联网加载手势模型。");
+          }
+        }
+      }
+
+      async function loadDetector() {
+        if (state.detector) {
+          return state.detector;
+        }
+        if (state.detectorPromise) {
+          return state.detectorPromise;
+        }
+
+        state.detectorPromise = (async () => {
+          const createDetector = async (vision, wasmPath, modelPath) => {
+            const fileset = await vision.FilesetResolver.forVisionTasks(wasmPath);
+            const options = {
+              baseOptions: {
+                modelAssetPath: modelPath,
+                delegate: "GPU"
+              },
+              runningMode: "VIDEO",
+              numHands: 2,
+              minHandDetectionConfidence: 0.55,
+              minHandPresenceConfidence: 0.55,
+              minTrackingConfidence: 0.5
+            };
+
+            try {
+              return await vision.HandLandmarker.createFromOptions(fileset, options);
+            } catch (error) {
+              options.baseOptions.delegate = "CPU";
+              return vision.HandLandmarker.createFromOptions(fileset, options);
+            }
+          };
+
+          try {
+            const localBundle = new URL("./vendor/mediapipe/vision_bundle.mjs", window.location.href).href;
+            const localWasm = new URL("./vendor/mediapipe/wasm", window.location.href).href;
+            const localModel = new URL("./vendor/mediapipe/hand_landmarker.task", window.location.href).href;
+            const localVision = await import(localBundle);
+            state.detector = await createDetector(localVision, localWasm, localModel);
+          } catch (localError) {
+            console.warn("Bundled gesture assets were unavailable; using the CDN fallback.", localError);
+            const remoteVision = await import("https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14");
+            state.detector = await createDetector(
+              remoteVision,
+              "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm",
+              "https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task"
+            );
+          }
+          return state.detector;
+        })();
+
+        try {
+          return await state.detectorPromise;
+        } catch (error) {
+          state.detectorPromise = null;
+          throw error;
+        }
+      }
+
+      function distance(a, b) {
+        return Math.hypot(a.x - b.x, a.y - b.y, (a.z || 0) - (b.z || 0));
+      }
+
+      function jointAngle(a, b, c) {
+        const first = { x: a.x - b.x, y: a.y - b.y, z: (a.z || 0) - (b.z || 0) };
+        const second = { x: c.x - b.x, y: c.y - b.y, z: (c.z || 0) - (b.z || 0) };
+        const firstLength = Math.hypot(first.x, first.y, first.z);
+        const secondLength = Math.hypot(second.x, second.y, second.z);
+        if (!firstLength || !secondLength) {
+          return 0;
+        }
+        const cosine = (first.x * second.x + first.y * second.y + first.z * second.z) / (firstLength * secondLength);
+        return Math.acos(Math.max(-1, Math.min(1, cosine))) * 180 / Math.PI;
+      }
+
+      function isFingerExtended(landmarks, indices) {
+        const [mcp, pip, dip, tip] = indices.map((index) => landmarks[index]);
+        const bend = jointAngle(mcp, pip, dip);
+        return bend > 145 && distance(tip, landmarks[0]) > distance(pip, landmarks[0]) * 1.08;
+      }
+
+      function isPalm(landmarks) {
+        const fingers = [
+          [5, 6, 7, 8],
+          [9, 10, 11, 12],
+          [13, 14, 15, 16],
+          [17, 18, 19, 20]
+        ];
+        return fingers.filter((indices) => isFingerExtended(landmarks, indices)).length >= 4;
+      }
+
+      function pinchRatio(landmarks) {
+        const palmSpan = Math.max(distance(landmarks[0], landmarks[9]), 0.03);
+        return distance(landmarks[4], landmarks[8]) / palmSpan;
+      }
+
+      function midpoint(a, b) {
+        return {
+          x: (a.x + b.x) / 2,
+          y: (a.y + b.y) / 2,
+          z: ((a.z || 0) + (b.z || 0)) / 2
+        };
+      }
+
+      function drawLandmarks(points) {
+        if (video.videoWidth && (canvas.width !== video.videoWidth || canvas.height !== video.videoHeight)) {
+          canvas.width = video.videoWidth;
+          canvas.height = video.videoHeight;
+        }
+        context.clearRect(0, 0, canvas.width, canvas.height);
+        if (!points?.length) {
+          return;
+        }
+
+        const connections = [
+          [0, 1], [1, 2], [2, 3], [3, 4],
+          [0, 5], [5, 6], [6, 7], [7, 8],
+          [5, 9], [9, 10], [10, 11], [11, 12],
+          [9, 13], [13, 14], [14, 15], [15, 16],
+          [13, 17], [17, 18], [18, 19], [19, 20], [0, 17]
+        ];
+        context.strokeStyle = "rgba(244, 217, 144, .82)";
+        context.lineWidth = Math.max(2, canvas.width / 260);
+        context.shadowColor = "rgba(244, 217, 144, .68)";
+        context.shadowBlur = 8;
+        connections.forEach(([start, end]) => {
+          context.beginPath();
+          context.moveTo(points[start].x * canvas.width, points[start].y * canvas.height);
+          context.lineTo(points[end].x * canvas.width, points[end].y * canvas.height);
+          context.stroke();
+        });
+        context.shadowBlur = 0;
+        points.forEach((point, index) => {
+          context.beginPath();
+          context.arc(
+            point.x * canvas.width,
+            point.y * canvas.height,
+            Math.max(2.7, (index === 0 ? 5.6 : 3.6) * canvas.width / 320),
+            0,
+            Math.PI * 2
+          );
+          context.fillStyle = index % 4 === 0 ? "#f6ecd8" : "#f4d990";
+          context.fill();
+        });
+      }
+
+      function updateHold(progress) {
+        cameraLayer.classList.toggle("is-holding", progress > 0.01);
+        holdMeter.style.setProperty("--hold", `${Math.min(progress, 1) * 100}%`);
+      }
+
+      function resetHold() {
+        cameraLayer.classList.remove("is-holding");
+        holdMeter.style.setProperty("--hold", "0%");
+        cameraGesture.textContent = "· · ·";
+      }
+
+      function updatePalmProgress(now) {
+        if (!state.palmStarted) {
+          state.palmStarted = now;
+        }
+        const progress = Math.min((now - state.palmStarted) / 900, 1);
+        updateHold(progress);
+        cameraGesture.textContent = "✋";
+        cameraStatus.textContent = "手掌已识别，再稳一下…";
+
+        if (progress >= 1 && performance.now() - state.lastTrigger > 1200) {
+          state.lastTrigger = performance.now();
+          thawUniverse();
+        }
+      }
+
+      function updateEmbraceProgress(now) {
+        if (!state.embraceStarted) {
+          state.embraceStarted = now;
+        }
+        const progress = Math.min((now - state.embraceStarted) / 950, 1);
+        updateHold(progress);
+        cameraGesture.textContent = "🤲";
+        cameraStatus.textContent = "双掌已识别，抱住它…";
+
+        if (progress >= 1 && performance.now() - state.lastTrigger > 1400) {
+          state.lastTrigger = performance.now();
+          completeUniverse();
+        }
+      }
+
+      function thawUniverse() {
+        state.phase = "memories";
+        state.palmStarted = 0;
+        resetHold();
+        stage.classList.add("is-thawed");
+        cameraLayer.classList.add("is-pip");
+        cameraLayer.classList.remove("is-scanning");
+        body.classList.remove("modal-open");
+        setCameraInstruction("捏住星星，挂上树", "用拇指和食指捏住任意一颗记忆星，再把它拖到树冠上。");
+        cameraStatus.textContent = "捏住一颗星星";
+        setCard(
+          "YOUR SECOND MOVE · 02 / 03",
+          "THREE STARS, THREE MEMORIES",
+          "捏住一颗星，把它挂上树",
+          "拇指和食指捏合，星星就会跟你走。三颗都挂好后，整棵树才会亮起来。",
+          "摄像头已开启",
+          true
+        );
+        stageHint.textContent = "用拇指和食指捏住星星，再移到树上";
+        showToast("冰面融化了，今晚可以开始了", "✧");
+        music.chime(0);
+        if (window.innerWidth < 900) {
+          document.querySelector(".stage-wrap").scrollIntoView({ behavior: reducedMotion ? "auto" : "smooth", block: "center" });
+        }
+      }
+
+      function collectMemory(index) {
+        if (state.phase !== "memories" || state.collected.has(index)) {
+          return;
+        }
+
+        state.collected.add(index);
+        state.currentMemory = index;
+        const memory = state.data.memories[index];
+        const star = memoryStars[index];
+        star.classList.add("is-collected");
+        stage.classList.add(`memory-${index}`);
+
+        setCard(
+          `MEMORY ${String(state.collected.size).padStart(2, "0")} / 03`,
+          `A MEMORY FOR ${state.data.to.toUpperCase()}`,
+          memory.title,
+          memory.text,
+          state.collected.size === 3 ? "双手张开，抱住这棵树" : "继续捏住下一颗星星",
+          true
+        );
+        cameraGesture.textContent = "✦";
+        cameraStatus.textContent = state.collected.size === 3 ? "现在，用双手抱住它" : `已经挂上 ${state.collected.size} / 3 颗`;
+        music.chime(state.collected.size - 1);
+        showToast(`回忆《${memory.title}》已经挂上树`, "✦");
+
+        if (state.collected.size === 3) {
+          window.setTimeout(() => {
+            if (state.phase !== "memories" || state.collected.size !== 3) {
+              return;
+            }
+            setCard(
+              "YOUR LAST MOVE · 03 / 03",
+              "OPEN BOTH HANDS · HOLD THE NIGHT",
+              "最后，用双手抱住整棵树",
+              "把两只手同时张开，让它们一起进入画面。停一下，让整片星光一起亮起来。",
+              "摄像头正在等待双手",
+              true
+            );
+            stageHint.textContent = "双手同时张开，停一下";
+            cameraGesture.textContent = "🤲";
+            cameraStatus.textContent = "等待两只手掌同时出现";
+          }, 780);
+        }
+      }
+
+      function completeUniverse() {
+        state.phase = "complete";
+        state.embraceStarted = 0;
+        resetHold();
+        stage.classList.add("is-complete");
+        stage.classList.remove("is-aiming");
+        setCard(
+          "ONE LAST SECRET · GIFT",
+          "THE TREE REMEMBERS EVERYTHING",
+          "树下的礼物亮了",
+          "把拇指和食指捏在一起，移到发光的礼物上，再松开。里面是最后想对你说的话。",
+          "把捏合光标移到礼物上",
+          true
+        );
+        cameraStatus.textContent = "捏住树下的礼物";
+        cameraInstruction.textContent = "最后一步：捏住发光的礼物";
+        cameraSubtext.textContent = "把捏合光标移到礼物上，停在上面约半秒。";
+        stageHint.textContent = "捏住光标，停在树下的礼物上";
+        music.chime(3);
+        showToast("整棵树都亮了，礼物在树下等你", "✧");
+        burstConfetti({ x: window.innerWidth * 0.68, y: window.innerHeight * 0.55 }, 35);
+      }
+
+      function stageCoordinates(points) {
+        const stageRect = stage.getBoundingClientRect();
+        const palm = midpoint(points[4], points[8]);
+        const normalizedX = 1 - palm.x;
+        const normalizedY = palm.y;
+        const mappedX = Math.max(0, Math.min(1, (normalizedX - 0.12) / 0.76));
+        const mappedY = Math.max(0, Math.min(1, (normalizedY - 0.1) / 0.8));
+        return {
+          x: stageRect.left + mappedX * stageRect.width,
+          y: stageRect.top + mappedY * stageRect.height,
+          localX: mappedX * stageRect.width,
+          localY: mappedY * stageRect.height
+        };
+      }
+
+      function moveHandCursor(position) {
+        handCursor.style.left = `${position.x}px`;
+        handCursor.style.top = `${position.y}px`;
+        if (!state.cursorWasVisible) {
+          handCursor.classList.add("is-visible");
+          state.cursorWasVisible = true;
+        }
+      }
+
+      function nearestMemory(position) {
+        let closest = -1;
+        let closestDistance = 95;
+        memoryStars.forEach((star, index) => {
+          if (state.collected.has(index)) {
+            return;
+          }
+          const rect = star.getBoundingClientRect();
+          const distanceToStar = Math.hypot(position.x - (rect.left + rect.width / 2), position.y - (rect.top + rect.height / 2));
+          if (distanceToStar < closestDistance) {
+            closest = index;
+            closestDistance = distanceToStar;
+          }
+        });
+        return closest;
+      }
+
+      function isOverGift(position) {
+        const rect = giftTarget.getBoundingClientRect();
+        return (
+          position.x > rect.left - 22 &&
+          position.x < rect.right + 22 &&
+          position.y > rect.top - 22 &&
+          position.y < rect.bottom + 22
+        );
+      }
+
+      function isOverTree(position) {
+        const treeRect = document.querySelector(".tree-target").getBoundingClientRect();
+        return (
+          position.x > treeRect.left - 34 &&
+          position.x < treeRect.right + 34 &&
+          position.y > treeRect.top - 24 &&
+          position.y < treeRect.bottom + 24
+        );
+      }
+
+      function grabStar(index, position) {
+        state.grabbedMemory = index;
+        const star = memoryStars[index];
+        const stageRect = stage.getBoundingClientRect();
+        star.classList.add("is-dragging");
+        star.style.left = `${position.localX}px`;
+        star.style.top = `${position.localY}px`;
+        stage.classList.add("is-aiming");
+        cameraStatus.textContent = "把星星移到树冠上";
+        handCursor.classList.add("is-pinching");
+        if (window.innerWidth < 900) {
+          stage.scrollIntoView({ behavior: reducedMotion ? "auto" : "smooth", block: "center" });
+        }
+      }
+
+      function dragStar(position) {
+        if (state.grabbedMemory < 0) {
+          return;
+        }
+        const stageRect = stage.getBoundingClientRect();
+        const star = memoryStars[state.grabbedMemory];
+        star.style.left = `${Math.max(0, Math.min(stageRect.width, position.localX))}px`;
+        star.style.top = `${Math.max(0, Math.min(stageRect.height, position.localY))}px`;
+        stage.classList.toggle("is-aiming", isOverTree(position));
+      }
+
+      function releaseStar(position) {
+        if (state.grabbedMemory < 0) {
+          return;
+        }
+        const index = state.grabbedMemory;
+        const star = memoryStars[index];
+        handCursor.classList.remove("is-pinching");
+        stage.classList.remove("is-aiming");
+        star.classList.remove("is-dragging");
+        state.grabbedMemory = -1;
+
+        if (isOverTree(position)) {
+          collectMemory(index);
+        } else {
+          star.style.removeProperty("left");
+          star.style.removeProperty("top");
+          cameraStatus.textContent = "再靠近树冠一点";
+        }
+      }
+
+      function processPinch(points, position, now) {
+        const ratio = pinchRatio(points);
+        if (!state.pinchActive && ratio < 0.48) {
+          if (!state.pinchStarted) {
+            state.pinchStarted = now;
+          }
+          if (now - state.pinchStarted > 90) {
+            state.pinchActive = true;
+            state.pinchReleased = 0;
+            handCursor.classList.add("is-pinching");
+            if (state.phase === "memories" && state.grabbedMemory < 0) {
+              const index = nearestMemory(position);
+              if (index >= 0) {
+                grabStar(index, position);
+              }
+            }
+          }
+        } else if (state.pinchActive && ratio > 0.72) {
+          if (!state.pinchReleased) {
+            state.pinchReleased = now;
+          }
+          if (now - state.pinchReleased > 75) {
+            state.pinchActive = false;
+            state.pinchStarted = 0;
+            state.pinchReleased = 0;
+            handCursor.classList.remove("is-pinching");
+            if (state.grabbedMemory >= 0) {
+              releaseStar(position);
+            }
+          }
+        } else {
+          state.pinchReleased = 0;
+          if (state.pinchActive && ratio > 0.48) {
+            state.pinchStarted = 0;
+          }
+        }
+
+        if (state.phase === "memories" && state.grabbedMemory >= 0) {
+          dragStar(position);
+        }
+      }
+
+      function processCameraFrame(result, now) {
+        const hands = result.landmarks || [];
+        if (!hands.length) {
+          state.palmStarted = 0;
+          state.embraceStarted = 0;
+          state.pinchStarted = 0;
+          updateHold(0);
+          cameraGesture.textContent = "· · ·";
+          cameraStatus.textContent = state.phase === "locked" ? "把手掌放进画面" : "把手放进画面";
+          handCursor.classList.remove("is-visible", "is-pinching");
+          state.cursorWasVisible = false;
+          if (state.grabbedMemory >= 0) {
+            const star = memoryStars[state.grabbedMemory];
+            star.classList.remove("is-dragging");
+            star.style.removeProperty("left");
+            star.style.removeProperty("top");
+            state.grabbedMemory = -1;
+            stage.classList.remove("is-aiming");
+          }
+          state.pinchActive = false;
+          state.giftPinchStarted = 0;
+          return;
+        }
+
+        drawLandmarks(hands[0]);
+        const primary = hands[0];
+        const position = stageCoordinates(primary);
+
+        if (state.phase === "locked") {
+          if (hands.some(isPalm)) {
+            updatePalmProgress(now);
+          } else {
+            state.palmStarted = 0;
+            resetHold();
+            cameraStatus.textContent = "张开整只手，掌心朝向镜头";
+          }
+          return;
+        }
+
+        if (state.phase === "memories") {
+          moveHandCursor(position);
+          const extendedFingers = [5, 9, 13, 17].filter((index) => isFingerExtended(primary, [
+            index,
+            index + 1,
+            index + 2,
+            index + 3
+          ])).length;
+
+          if (state.collected.size === 3 && hands.length >= 2 && hands.every(isPalm)) {
+            updateEmbraceProgress(now);
+            return;
+          }
+
+          if (extendedFingers >= 4) {
+            state.embraceStarted = 0;
+            if (state.grabbedMemory >= 0) {
+              const star = memoryStars[state.grabbedMemory];
+              star.classList.remove("is-dragging");
+              star.style.removeProperty("left");
+              star.style.removeProperty("top");
+              state.grabbedMemory = -1;
+              stage.classList.remove("is-aiming");
+              state.pinchActive = false;
+            }
+            cameraGesture.textContent = "✋";
+            cameraStatus.textContent = state.collected.size < 3 ? "先捏住一颗星星" : "还需要两只手";
+            handCursor.classList.remove("is-pinching");
+            return;
+          }
+
+          state.embraceStarted = 0;
+          processPinch(primary, position, now);
+          return;
+        }
+
+        if (state.phase === "complete") {
+          moveHandCursor(position);
+          const ratio = pinchRatio(primary);
+          if (ratio < 0.5 && isOverGift(position)) {
+            if (!state.giftPinchStarted) {
+              state.giftPinchStarted = now;
+            }
+            cameraGesture.textContent = "🎁";
+            cameraStatus.textContent = "别松手，礼物正在打开…";
+            updateHold((now - state.giftPinchStarted) / 550);
+            if (now - state.giftPinchStarted > 550) {
+              state.giftPinchStarted = 0;
+              resetHold();
+              openLetter();
+            }
+          } else {
+            state.giftPinchStarted = 0;
+            updateHold(0);
+            cameraGesture.textContent = "⊙";
+            cameraStatus.textContent = "捏住树下的礼物";
+          }
+        }
+      }
+
+      function runDetection() {
+        if (!state.cameraOpen || !state.cameraReady || !state.detector || !state.stream) {
+          return;
+        }
+        if (video.readyState >= 2 && video.currentTime !== state.lastVideoTime) {
+          state.lastVideoTime = video.currentTime;
+          const results = state.detector.detectForVideo(video, performance.now());
+          processCameraFrame(results, performance.now());
+        }
+        state.animationFrame = requestAnimationFrame(runDetection);
+      }
+
+      function closeCameraGate() {
+        state.cameraOpen = false;
+        cameraLayer.classList.remove("is-open", "is-pip", "is-scanning", "is-holding");
+        cameraLayer.setAttribute("aria-hidden", "true");
+        body.classList.remove("modal-open");
+        handCursor.classList.remove("is-visible", "is-pinching");
+        state.cursorWasVisible = false;
+        if (state.animationFrame) {
+          cancelAnimationFrame(state.animationFrame);
+          state.animationFrame = null;
+        }
+        if (state.stream) {
+          state.stream.getTracks().forEach((track) => track.stop());
+          state.stream = null;
+        }
+        video.srcObject = null;
+        state.cameraReady = false;
+        context.clearRect(0, 0, canvas.width, canvas.height);
+        cameraPlaceholder.classList.remove("is-hidden");
+        enableCamera.disabled = false;
+        enableCamera.textContent = "启用摄像头";
+        resetHold();
+        if (state.lastFocus?.focus) {
+          state.lastFocus.focus();
+        }
+        if (state.phase !== "locked" && state.phase !== "letter") {
+          primaryAction.disabled = false;
+          primaryActionText.textContent = "重新开启手势";
+        }
+      }
+
+      function openEditorFrom(originButton) {
+        state.lastFocus = originButton || document.activeElement;
+        document.getElementById("toField").value = state.data.to;
+        document.getElementById("fromField").value = state.data.from;
+        state.data.memories.forEach((memory, index) => {
+          document.querySelector(`[data-title="${index}"]`).value = memory.title;
+          document.querySelector(`[data-text="${index}"]`).value = memory.text;
+        });
+        document.getElementById("blessingField").value = state.data.blessing;
+        linkOutput.classList.remove("is-visible");
+        editorLayer.classList.add("is-open");
+        editorLayer.setAttribute("aria-hidden", "false");
+        body.classList.add("modal-open");
+        window.setTimeout(() => document.getElementById("toField").focus(), 180);
+      }
+
+      function closeEditor() {
+        editorLayer.classList.remove("is-open");
+        editorLayer.setAttribute("aria-hidden", "true");
+        if (!letterLayer.classList.contains("is-open") && !cameraLayer.classList.contains("is-open")) {
+          body.classList.remove("modal-open");
+        }
+        if (state.lastFocus?.focus) {
+          state.lastFocus.focus();
+        }
+      }
+
+      function readEditor() {
+        const memories = [0, 1, 2].map((index) => ({
+          title: document.querySelector(`[data-title="${index}"]`).value.trim() || defaultData.memories[index].title,
+          text: document.querySelector(`[data-text="${index}"]`).value.trim() || defaultData.memories[index].text
+        }));
+        return normalizeData({
+          to: document.getElementById("toField").value.trim() || defaultData.to,
+          from: document.getElementById("fromField").value.trim() || defaultData.from,
+          memories,
+          blessing: document.getElementById("blessingField").value.trim() || defaultData.blessing
+        });
+      }
+
+      function saveEditor(reset = true) {
+        state.data = readEditor();
+        renderPersonalization();
+        updateAddress(buildShareUrl());
+        if (reset) {
+          resetExperience();
+        }
+        closeEditor();
+      }
+
+      async function copyPersonalLink() {
+        state.data = readEditor();
+        renderPersonalization();
+        const url = buildShareUrl();
+        updateAddress(url);
+        shareUrl.value = url;
+        linkOutput.classList.add("is-visible");
+        try {
+          await navigator.clipboard.writeText(url);
+          showToast("专属链接已复制，可以发给朋友了", "✓");
+        } catch (error) {
+          shareUrl.focus();
+          shareUrl.select();
+          showToast("链接已生成，请手动复制", "↗");
+        }
+      }
+
+      function resetExperience() {
+        state.phase = "locked";
+        state.collected.clear();
+        state.currentMemory = -1;
+        state.palmStarted = 0;
+        state.embraceStarted = 0;
+        state.pinchStarted = 0;
+        state.pinchActive = false;
+        state.grabbedMemory = -1;
+        state.giftPinchStarted = 0;
+        stage.classList.remove("is-thawed", "is-complete", "is-aiming", "memory-0", "memory-1", "memory-2");
+        memoryStars.forEach((star) => {
+          star.classList.remove("is-collected", "is-dragging");
+          star.style.removeProperty("left");
+          star.style.removeProperty("top");
+        });
+        pips.forEach((pip, index) => pip.classList.toggle("is-active", index === 0));
+        setCard(
+          "YOUR FIRST MOVE · 01 / 03",
+          "THE CAMERA IS THE KEY",
+          "先用手掌，融化这片冰",
+          "镜头只会看见你的手势。把手掌张开，放进画面，保持一秒。",
+          "允许镜头，接住今晚",
+          false
+        );
+        setCameraInstruction("第一步：张开手掌，融化冰面", "把手放到镜头前，保持约 1 秒。灯亮之前，今晚不会开始。");
+        cameraLayer.classList.remove("is-pip");
+        handCursor.classList.remove("is-visible", "is-pinching");
+        state.cursorWasVisible = false;
+        stageHint.textContent = "用拇指和食指捏住星星，再移到树上";
+        closeLetter();
+      }
+
+      function openLetter() {
+        state.phase = "letter";
+        state.lastFocus = document.activeElement;
+        toast.classList.remove("is-visible");
+        renderPersonalization();
+        letterLayer.classList.add("is-open");
+        letterLayer.setAttribute("aria-hidden", "false");
+        body.classList.add("modal-open");
+        handCursor.classList.remove("is-visible", "is-pinching");
+        state.cursorWasVisible = false;
+        burstConfetti({ x: window.innerWidth * 0.5, y: window.innerHeight * 0.28 }, 62);
+        music.chime(3);
+        window.setTimeout(() => document.querySelector(".letter__close").focus(), 100);
+      }
+
+      function closeLetter() {
+        letterLayer.classList.remove("is-open");
+        letterLayer.setAttribute("aria-hidden", "true");
+        if (!editorLayer.classList.contains("is-open") && !cameraLayer.classList.contains("is-open")) {
+          body.classList.remove("modal-open");
+        }
+        if (state.phase === "letter") {
+          state.phase = "complete";
+        }
+        if (state.lastFocus?.focus) {
+          state.lastFocus.focus();
+        }
+      }
+
+      function burstConfetti(origin, amount = 60) {
+        if (reducedMotion) {
+          return;
+        }
+        const colors = ["#f4d990", "#f6ecd8", "#ae5356", "#2c6657", "#fffaf0"];
+        for (let index = 0; index < amount; index += 1) {
+          const piece = document.createElement("i");
+          const angle = Math.random() * Math.PI * 2;
+          const distance = Math.random() * 260 + 100;
+          const x = Math.cos(angle) * distance;
+          const y = Math.sin(angle) * distance - 80;
+          piece.className = "confetti-piece";
+          piece.style.left = `${origin.x}px`;
+          piece.style.top = `${origin.y}px`;
+          piece.style.background = colors[index % colors.length];
+          piece.style.width = `${Math.random() * 5 + 4}px`;
+          piece.style.height = `${Math.random() * 9 + 6}px`;
+          document.body.appendChild(piece);
+          piece.animate(
+            [
+              { transform: "translate(-50%, -50%) rotate(0deg)", opacity: 1 },
+              {
+                transform: `translate(calc(-50% + ${x}px), calc(-50% + ${y + 300}px)) rotate(${Math.random() * 900 + 260}deg)`,
+                opacity: 0
+              }
+            ],
+            {
+              duration: Math.random() * 1400 + 1500,
+              delay: Math.random() * 220,
+              easing: "cubic-bezier(.16,.68,.34,1)",
+              fill: "forwards"
+            }
+          ).finished.finally(() => piece.remove());
+        }
+      }
+
+      function wrapCanvasText(ctx, text, x, y, maxWidth, lineHeight) {
+        const paragraphs = text.split("\n");
+        let cursorY = y;
+        paragraphs.forEach((paragraph) => {
+          if (!paragraph) {
+            cursorY += lineHeight;
+            return;
+          }
+          let line = "";
+          [...paragraph].forEach((character) => {
+            const testLine = line + character;
+            if (ctx.measureText(testLine).width > maxWidth && line) {
+              ctx.fillText(line, x, cursorY);
+              line = character;
+              cursorY += lineHeight;
+            } else {
+              line = testLine;
+            }
+          });
+          if (line) {
+            ctx.fillText(line, x, cursorY);
+            cursorY += lineHeight;
+          }
+        });
+        return cursorY;
+      }
+
+      function downloadStarMap() {
+        const output = document.createElement("canvas");
+        output.width = 1080;
+        output.height = 1440;
+        const ctx = output.getContext("2d");
+        const gradient = ctx.createLinearGradient(0, 0, 1080, 1350);
+        gradient.addColorStop(0, "#041518");
+        gradient.addColorStop(0.55, "#0b302d");
+        gradient.addColorStop(1, "#061d21");
+        ctx.fillStyle = gradient;
+        ctx.fillRect(0, 0, output.width, output.height);
+
+        const glow = ctx.createRadialGradient(685, 455, 0, 685, 455, 430);
+        glow.addColorStop(0, "rgba(104, 166, 131, .3)");
+        glow.addColorStop(1, "rgba(104, 166, 131, 0)");
+        ctx.fillStyle = glow;
+        ctx.fillRect(0, 0, output.width, output.height);
+
+        for (let index = 0; index < 145; index += 1) {
+          ctx.beginPath();
+          ctx.arc(Math.random() * 1080, Math.random() * 850, Math.random() * 2.1 + 0.6, 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(244, 217, 144, ${Math.random() * 0.5 + 0.2})`;
+          ctx.fill();
+        }
+
+        ctx.strokeStyle = "rgba(217, 185, 116, .34)";
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.arc(680, 480, 285, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.arc(680, 480, 293, 0, Math.PI * 2);
+        ctx.stroke();
+
+        const treePoints = [
+          { x: 680, y: 250 },
+          { x: 610, y: 365 },
+          { x: 745, y: 365 },
+          { x: 570, y: 500 },
+          { x: 786, y: 500 },
+          { x: 530, y: 640 },
+          { x: 829, y: 640 }
+        ];
+        ctx.strokeStyle = "rgba(244, 217, 144, .5)";
+        ctx.lineWidth = 1.2;
+        const treeEdges = [[0, 1], [0, 2], [1, 3], [2, 4], [3, 5], [4, 6], [5, 6], [1, 4], [3, 6]];
+        treeEdges.forEach(([start, end]) => {
+          ctx.beginPath();
+          ctx.moveTo(treePoints[start].x, treePoints[start].y);
+          ctx.lineTo(treePoints[end].x, treePoints[end].y);
+          ctx.stroke();
+        });
+        treePoints.forEach((point, index) => {
+          ctx.beginPath();
+          ctx.arc(point.x, point.y, index === 0 ? 5 : 3.5, 0, Math.PI * 2);
+          ctx.fillStyle = index === 0 ? "#f4d990" : "#f6ecd8";
+          ctx.shadowColor = "#f4d990";
+          ctx.shadowBlur = 12;
+          ctx.fill();
+        });
+        ctx.shadowBlur = 0;
+
+        ctx.fillStyle = "#f6ecd8";
+        ctx.font = "38px Georgia, serif";
+        ctx.fillText("Merry Christmas", 80, 105);
+        ctx.fillStyle = "#f4d990";
+        ctx.font = "italic 24px Georgia, serif";
+        ctx.fillText("a little universe for", 82, 145);
+        ctx.fillStyle = "#f6ecd8";
+        ctx.font = "42px Georgia, serif";
+        ctx.fillText(state.data.to, 82, 197);
+
+        ctx.fillStyle = "rgba(246, 236, 216, .55)";
+        ctx.font = "18px Georgia, serif";
+        state.data.memories.forEach((memory, index) => {
+          ctx.fillText(`0${index + 1}  ${memory.title}`, 80, 780 + index * 45);
+        });
+
+        ctx.fillStyle = "rgba(246, 236, 216, .72)";
+        ctx.font = "19px Georgia, serif";
+        const endY = wrapCanvasText(ctx, state.data.blessing, 80, 965, 920, 31);
+        ctx.fillStyle = "rgba(244, 217, 144, .7)";
+        ctx.font = "18px Georgia, serif";
+        ctx.fillText(`WITH ALL MY WARMTH,  ${state.data.from}`, 80, Math.min(endY + 38, 1345));
+        ctx.fillStyle = "rgba(246, 236, 216, .25)";
+        ctx.font = "13px Arial, sans-serif";
+        ctx.fillText("OPENED BY YOUR HANDS · 25 / 12 / 2026", 80, 1395);
+
+        const link = document.createElement("a");
+        link.download = `christmas-universe-${state.data.to.replace(/\s+/g, "-")}.png`;
+        link.href = output.toDataURL("image/png");
+        link.click();
+        showToast("星图已经保存", "↓");
+      }
+
+      async function shareUniverse() {
+        const url = buildShareUrl();
+        updateAddress(url);
+        const shareData = {
+          title: `给 ${state.data.to} 的一整个圣诞宇宙`,
+          text: "请用手替我点亮今晚。打开镜头，把三颗回忆挂上圣诞树。",
+          url
+        };
+        try {
+          if (navigator.share) {
+            await navigator.share(shareData);
+          } else {
+            await navigator.clipboard.writeText(url);
+            showToast("专属链接已复制，可以发给朋友了", "✓");
+          }
+        } catch (error) {
+          if (error?.name !== "AbortError") {
+            showToast("请复制浏览器地址栏中的链接分享", "↗");
+          }
+        }
+      }
+
+      primaryAction.addEventListener("click", handlePrimaryAction);
+      enableCamera.addEventListener("click", startCamera);
+      cancelCamera.addEventListener("click", closeCameraGate);
+      closeCamera.addEventListener("click", closeCameraGate);
+      openEditor.addEventListener("click", () => openEditorFrom(openEditor));
+      editFromLetter.addEventListener("click", () => {
+        closeLetter();
+        openEditorFrom(editFromLetter);
+      });
+      document.querySelectorAll("[data-close-editor]").forEach((element) => element.addEventListener("click", closeEditor));
+      document.querySelectorAll("[data-close-letter]").forEach((element) => element.addEventListener("click", closeLetter));
+
+      editorForm.addEventListener("submit", (event) => {
+        event.preventDefault();
+        saveEditor(true);
+        showToast("故事已经换成你们的版本", "✓");
+      });
+      document.getElementById("copyShareLink").addEventListener("click", copyPersonalLink);
+      musicToggle.addEventListener("click", () => music.toggle());
+      saveStarMap.addEventListener("click", downloadStarMap);
+      shareStory.addEventListener("click", shareUniverse);
+      replayStory.addEventListener("click", () => {
+        resetExperience();
+        if (state.cameraOpen && state.stream) {
+          cameraLayer.classList.add("is-open");
+          cameraLayer.classList.remove("is-pip");
+          cameraLayer.setAttribute("aria-hidden", "false");
+          body.classList.add("modal-open");
+          cameraStatus.textContent = "把手掌放进画面";
+          state.phase = "locked";
+        } else {
+          openCameraGate();
+        }
+      });
+      giftTarget.addEventListener("click", () => {
+        showToast("礼物只认你的手势：捏住它，再松开", "⊙");
+      });
+
+      document.addEventListener("keydown", (event) => {
+        if (event.key !== "Escape") {
+          return;
+        }
+        if (editorLayer.classList.contains("is-open")) {
+          closeEditor();
+        } else if (letterLayer.classList.contains("is-open")) {
+          closeLetter();
+        } else if (cameraLayer.classList.contains("is-open")) {
+          closeCameraGate();
+        }
+      });
+
+      globe.addEventListener("pointermove", (event) => {
+        if (reducedMotion || event.buttons !== 0) {
+          return;
+        }
+        const rect = globe.getBoundingClientRect();
+        const x = (event.clientX - rect.left) / rect.width - 0.5;
+        const y = (event.clientY - rect.top) / rect.height - 0.5;
+        world.style.setProperty("--world-x", `${y * -4}deg`);
+        world.style.setProperty("--world-y", `${x * 5}deg`);
+      });
+
+      globe.addEventListener("pointerleave", () => {
+        world.style.setProperty("--world-x", "0deg");
+        world.style.setProperty("--world-y", "0deg");
+      });
+
+      globe.addEventListener("click", () => {
+        if (!state.collected.size && state.phase === "locked") {
+          showToast("这颗星球被冰封住了，伸出手掌才能唤醒它", "❄");
+        }
+      });
+
+      decodePayload();
+      renderPersonalization();
+      createStars();
+      createSnow();
+
+      if (new URLSearchParams(window.location.search).has("debug")) {
+        window.__xmasDebug = {
+          thaw: thawUniverse,
+          collect: collectMemory,
+          complete: completeUniverse,
+          letter: openLetter,
+          editor: () => openEditorFrom(openEditor),
+          model: loadDetector,
+          state,
+          data: () => state.data
+        };
+      }
+    })();
+  </script>
+</body>
+</html>
